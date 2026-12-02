@@ -282,6 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
+      // Sign-in emails carry the six-digit code as well as the link, so sign-in works across devices.
+      "template": {
+        "magic_link": {
+          "subject": "Your Samewave sign-in code",
+          "content_path": "./supabase/templates/sign_in.html"
+        },
+        "confirmation": {
+          "subject": "Your Samewave sign-in code",
+          "content_path": "./supabase/templates/sign_in.html"
+        }
+      },
+
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

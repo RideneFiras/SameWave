@@ -1,4 +1,16 @@
 /* Design tokens. Single source of truth for colour, type, space and motion. */
+
+/* Shown only until the display face loads. Scaled down so the condensed
+   headlines keep roughly the same width and never push the page sideways. */
+@font-face {
+  font-family: 'Samewave Display Fallback';
+  src: local('Arial Bold'), local('Arial'), local('Roboto Bold'), local('Roboto'), local('Helvetica Neue Bold'), local('Helvetica');
+  font-weight: 100 900;
+  size-adjust: 60%;
+  ascent-override: 118%;
+  descent-override: 22%;
+}
+
 :root {
   /* Palette */
   --paper: #f3efe5;
@@ -33,7 +45,7 @@
   --focus: var(--ink);
 
   /* Type */
-  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', 'Helvetica Neue Condensed', Impact, sans-serif;
+  --font-display: 'Big Shoulders Display Variable', 'Samewave Display Fallback', 'Arial Narrow', sans-serif;
   --font-text: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 

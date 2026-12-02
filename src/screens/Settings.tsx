@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Shell } from '../components/Shell';
 import { Button, Dialog, Field, Notice, PageHead, Toggle } from '../components/ui';
 import { LIMITS } from '../lib/contracts';
@@ -9,7 +9,6 @@ import { ContactForm, PLATFORM_LABEL, QuotaLine } from './shared';
 
 export function Settings() {
   const { backend, session, me, refresh } = useApp();
-  const navigate = useNavigate();
   const [nickname, setNickname] = useState(me?.profile?.nickname ?? '');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -79,7 +78,8 @@ export function Settings() {
     setError(null);
     try {
       await backend.deleteAccount();
-      navigate('/', { replace: true });
+      // A full reload drops every in-memory trace of the account.
+      window.location.replace('/');
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -186,7 +186,7 @@ export function Settings() {
             <Button variant="ghost" busy={busy} onClick={() => void exportData()}>
               Download my data
             </Button>
-            <Button variant="ghost" onClick={() => void backend.signOut().then(() => navigate('/'))}>
+            <Button variant="ghost" onClick={() => void backend.signOut().then(() => window.location.replace('/'))}>
               Sign out
             </Button>
             {me.isAdmin ? (
