@@ -70,7 +70,7 @@ Server-side funnel increments: `signup` (first `save_profile`), `profile_complet
 
 ## Matching worker (`app_private`)
 
-- `normalize_text(text)`, `strip_featuring(text)`, `primary_artist(text)`, `track_key(title, artist)`: must equal the TypeScript functions for `tests/fixtures/normalize.json`.
+- `normalize_text(text)`, `compare_key(text)` (normalised text with all spaces removed; the key actually stored and compared, so OCR spacing differences do not split an entry), `strip_featuring(text)`, `primary_artist(text)`, `track_key(title, artist)`: must equal the TypeScript functions for `tests/fixtures/normalize.json`.
 - `compute_match(user_x uuid, user_y uuid) -> jsonb`: must equal `computeMatch` for `tests/fixtures/matching.json` (score, shared lists, capped flag, depths; similarities to 3 decimals).
 - `process_match_jobs(p_limit int default 20, p_only_user uuid default null)`: claims jobs with `for update skip locked`; for each job user (must be searchable and discoverable) finds candidates through the `(kind, norm)` index: other searchable, discoverable, unblocked users sharing at least 3 artist/track keys, ordered by shared count, at most 200 per run with a keyset cursor stored on the job when more remain. Upserts the canonical pair row. Existing matches of the user that no longer qualify are marked `stale`. Never scans all pairs.
 - Alerts: when a pair's score first reaches the alert threshold (`alerted_x_at is null`), insert a `new_match` notification for each side with dedupe key `match:<match_id>` and, if that user has email alerts on, one outbox row with the same dedupe key. Re-running, re-saving or score drift never creates a second alert for the same pair.

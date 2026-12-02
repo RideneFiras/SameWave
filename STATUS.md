@@ -64,3 +64,19 @@ Done and verified:
 - Refinement pass 1 from screenshots: masthead aligned to the content column, desktop hero CTA now above the fold at 1440x900, match score spacing.
 
 Next: step 3 (restart Supabase with config, OTP email template, `.env.example`, `.env.local`), then steps 4 to 6.
+
+## Final checkpoint 2026-12-03 (local MVP complete)
+
+All six planned steps are done. Verified in this session:
+- `npm run typecheck`, `npm run lint`: clean. `npm run build`: succeeds, writes `dist/_headers` with the CSP.
+- `npm test`: 44 passed. `npm run test:integration`: 19 passed.
+- `npm run test:e2e:demo`: 17 passed (production demo build, under the CSP, including real on-device OCR on synthetic cards).
+- `npm run test:e2e:real`: 1 passed (two users on local Supabase with emailed codes). Must run on its own on this machine: the local Docker database commits slowly when the disk is busy.
+- `npx supabase db advisors --type security`: no issues. `npm audit`: 0 vulnerabilities.
+- Final screenshots in `docs/screenshots/final/` (390x844 and 1440x900).
+
+Delegation record: backend drafted by Codex CLI in an isolated worktree and reviewed, fixed and tested by the lead; launch plan and marketing drafted by a subagent and checked against the build; everything else by the lead.
+
+Not done, by design (needs founder approval, see HANDOFF.md): any external account, project, DNS, deployment, real email, repository push, post or payment. Read-only checks: Supabase CLI and Wrangler are not signed in; GitHub CLI is.
+
+Running locally at the time of writing: Supabase stack (`npm run db:stop` to stop) and the demo dev server on 127.0.0.1:5273.

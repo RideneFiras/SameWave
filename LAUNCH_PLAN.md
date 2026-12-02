@@ -240,11 +240,11 @@ The founder is the only moderator. During launch week, check the report queue an
 
 Principles, from PRIVACY.md: no automatic punitive action without human review. A reversible pause during review is not a punishment; a ban or deletion is, and needs the founder to have looked. Keep a private log of each report: date, type, action, date closed. Keep only the minimum needed for abuse handling and note the retention period in the privacy notice.
 
-If the product has no founder tool for pausing or removing an account, that is a gap to close before T, even if the tool is a documented database procedure.
+The founder tools for this are documented database procedures in OPERATIONS.md (review reports, remove an account, grant admin). There is no in-app moderation console yet.
 
 ### Blocks
 
-Users can block and report from the match and inbox screens (`12-report-dialog-mobile.png`). A block is immediate and needs no founder action. Revoking sharing is immediate too, with the standing warning that what the other person already saw cannot be recalled. Repeat this in the FAQ and in replies whenever safety comes up.
+Users can block and report from every match screen (`12-report-dialog-mobile.png`). A block is immediate and needs no founder action. Revoking sharing is immediate too, with the standing warning that what the other person already saw cannot be recalled. Repeat this in the FAQ and in replies whenever safety comes up.
 
 ### Under-18 reports
 
