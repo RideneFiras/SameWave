@@ -1,0 +1,15 @@
+/Firas example/
+/private-fixtures/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+playwright-report/
+test-results/
+.worktrees/
+supabase/.temp/
+supabase/.branches/
+*.local
+.DS_Store
+coverage/

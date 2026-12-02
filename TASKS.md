@@ -1,0 +1,13 @@
+# Execution plan and acceptance criteria
+Lead agent owns delivery. Work in phases without asking routine questions; use defaults and record decisions. Stop only for irreversible external actions, secrets, paid services or launch gates. Maintain STATUS.md with actual commands/results, blockers, decisions and next steps.
+
+1. Inspect folder/tools, initialize git if absent, scaffold app, install dependencies, establish contracts and local demo. No destructive changes. Commit baseline.
+2. Design: three concepts, screenshot comparison, select and refine. Implement all screens, responsive and accessible. Can run parallel with backend after shared contracts frozen.
+3. Backend: migrations, RLS, matching, credits, consent, outbox, auth, settings/deletion. Use isolated worktree for delegated agent. Test SQL against local Supabase if available.
+4. Integrate real adapter and demo adapter; no secrets needed for demo. Implement manual entry and optional local OCR with confirmation; verify OCR failure fallback. Add privacy/terms drafts and share card.
+5. Tests: unit matching normalization, missing categories, thresholds, deterministic ordering; integration RLS, unauthorized reads/writes, mutual consent, blocks, deletion, duplicate/reverse requests, concurrent quota, outbox idempotency; browser journeys no match -> later match -> request -> acceptance -> revoke; quota exhausted, mobile, keyboard, reduced motion, errors. Use synthetic accounts. Test no actual email or remote OCR. Run lint/typecheck/test/build. Capture final screenshots and inspect them. Fix failures; report anything unexecuted.
+6. Handoff: README exact setup/run/test/deploy instructions, .env.example, migrations, seed, HANDOFF.md with evidence, design decision, known limitations, free-tier constraints, legal/production gates, owner steps, screenshots paths. No deployment without approval.
+
+Definition of done: runnable local app with real end-to-end flow (local DB if available), clear demo mode, working responsive UI, no fake production data, tested matching and consent/credits, documented actual results. A mock-only backend is not completion; report blocked real integration explicitly. No payments enabled.
+
+7. Inspect optional private Wrapped fixtures before OCR design; complete WRAPPED_IMPORT.md acceptance criteria and sanitized evidence. 8. Complete infrastructure discovery and preparation per INFRASTRUCTURE.md; request scoped approvals only when necessary. 9. Complete launch research, ready-to-publish drafts, analytics and legal checklist per LAUNCH.md. Final handoff distinguishes working local app, approved staging, and public launch blockers. No claim of deployment or successful tests without evidence.
