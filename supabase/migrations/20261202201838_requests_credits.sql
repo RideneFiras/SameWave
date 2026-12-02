@@ -43,8 +43,8 @@ begin
  perform app_private.rate(u,'request',(app_private.cfg('requests_per_day'))::int,interval '1 day');
  select count(*) into reserved from public.connection_requests where sender=u and status='pending' and expires_at>now();
  if not (e.premium or (app_private.cfg('unlimited_launch_mode'))::boolean) and e.consumed+reserved>=e.free_limit then
- -- PostgreSQL exceptions roll back the transaction, including this aggregate increment.
- perform app_private.bump('quota_reached'); perform app_private.fail('quota_exhausted');
+ -- The exception rolls this transaction back, so quota_reached is reported from account state in admin_funnel instead of a counter.
+ perform app_private.fail('quota_exhausted');
  end if;
  insert into public.connection_requests(match_id,sender,recipient,offered_fields,expires_at) values(m.id,u,other,p_fields,now()+make_interval(days=>(app_private.cfg('request_expiry_days'))::int)) returning id into rid;
  insert into public.credit_ledger(user_id,request_id,kind) values(u,rid,'reserve');

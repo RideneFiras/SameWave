@@ -53,17 +53,26 @@ export function primaryArtist(credit: string): string {
   return parts[0] ?? '';
 }
 
-export const TRACK_KEY_SEPARATOR = ' ␟ ';
+export const TRACK_KEY_SEPARATOR = '␟';
+
+/**
+ * Key used to decide whether two entries are the same thing. Spaces are removed
+ * so that spacing differences (screenshot text recognition often reads
+ * 'Lil Peep' as 'LilPeep') do not hide a shared artist or song.
+ */
+export function compareKey(value: string): string {
+  return normalizeText(value).replace(/ /g, '');
+}
 
 export function artistKey(name: string): string {
-  return normalizeText(name);
+  return compareKey(name);
 }
 
 export function genreKey(name: string): string {
-  return normalizeText(name);
+  return compareKey(name);
 }
 
 /** Track key includes the primary artist so equal titles by different artists never collide. */
 export function trackKey(title: string, artistCredit: string): string {
-  return `${normalizeText(stripFeaturing(title))}${TRACK_KEY_SEPARATOR}${normalizeText(primaryArtist(artistCredit))}`;
+  return `${compareKey(stripFeaturing(title))}${TRACK_KEY_SEPARATOR}${compareKey(primaryArtist(artistCredit))}`;
 }

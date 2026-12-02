@@ -6,7 +6,9 @@ create function app_private.clean_display(t text) returns text language sql immu
 create function app_private.normalize_text(t text) returns text language sql immutable set search_path='' as $$ select btrim(regexp_replace(translate(lower(regexp_replace(normalize(t,NFKD),U&'[\0300-\036f]','','g')),U&'\2018\2019\201b`\00b4\201c\201d\201f\2010\2011\2012\2013\2014\2212',U&'\0027\0027\0027\0027\0027"""------'),U&'[\0009-\000d\0020\00a0\1680\2000-\200a\2028\2029\202f\205f\3000\feff]+',' ','g')) $$;
 create function app_private.strip_featuring(t text) returns text language sql immutable set search_path='' as $$ select btrim(regexp_replace(regexp_replace(t,'\s*[(\[]\s*(feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]?','','gi'),'\s+(feat\.?|ft\.?|featuring)\s.*$','','i')) $$;
 create function app_private.primary_artist(t text) returns text language plpgsql immutable set search_path='' as $$ declare a text[]; begin a:=regexp_split_to_array(regexp_replace(app_private.clean_display(t),'\s+(feat\.?|ft\.?|featuring)\s.*$','','i'),'\s*,\s*'); if cardinality(a)>1 and a[2] ~* '^the\s' then return a[1]||', '||a[2]; end if; return coalesce(a[1],''); end $$;
-create function app_private.track_key(title text,artist text) returns text language sql immutable set search_path='' as $$ select app_private.normalize_text(app_private.strip_featuring(title))||' ␟ '||app_private.normalize_text(app_private.primary_artist(artist)) $$;
+-- Comparison key: spaces removed so OCR spacing differences ("LilPeep") still match.
+create function app_private.compare_key(t text) returns text language sql immutable set search_path='' as $$ select replace(app_private.normalize_text(t),' ','') $$;
+create function app_private.track_key(title text,artist text) returns text language sql immutable set search_path='' as $$ select app_private.compare_key(app_private.strip_featuring(title))||'␟'||app_private.compare_key(app_private.primary_artist(artist)) $$;
 create function app_private.searchable(u uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.music_items where user_id=u and kind in ('artist','track') group by kind having count(*)>=5) $$;
 create function app_private.blocked(a uuid,b uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.blocks where (blocker=a and blocked=b) or (blocker=b and blocked=a)) $$;
 create function app_private.category(a uuid,b uuid,k text,minimum int) returns jsonb language plpgsql stable security definer set search_path='' as $$
@@ -49,7 +51,12 @@ begin
  for j in select * from app_private.match_jobs where (p_only_user is null or user_id=p_only_user) order by enqueued_at,user_id limit least(greatest(p_limit,0),20) for update skip locked loop
  begin
  update app_private.match_jobs set attempts=attempts+1,locked_at=now() where user_id=j.user_id;
- if not app_private.searchable(j.user_id) or not exists(select 1 from public.profiles where user_id=j.user_id and discoverable) then delete from app_private.match_jobs where user_id=j.user_id; continue; end if;
+ if not app_private.searchable(j.user_id) then
+ -- A list edited below the minimum can no longer support its earlier matches.
+ update public.matches m0 set status='stale',updated_at=now() where j.user_id in (m0.user_a,m0.user_b) and m0.status='active';
+ delete from app_private.match_jobs where user_id=j.user_id; continue;
+ end if;
+ if not exists(select 1 from public.profiles where user_id=j.user_id and discoverable) then delete from app_private.match_jobs where user_id=j.user_id; continue; end if;
  -- Only existing pairs are inspected for staleness; candidate discovery is index driven.
  update public.matches m0 set status='stale',updated_at=now() where j.user_id in (m0.user_a,m0.user_b) and (app_private.blocked(m0.user_a,m0.user_b) or app_private.compute_match(m0.user_a,m0.user_b) is null);
  n:=0;

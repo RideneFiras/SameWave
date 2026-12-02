@@ -61,6 +61,68 @@
       "expected": ""
     }
   ],
+  "compareKey": [
+    {
+      "input": "  Beyoncé  ",
+      "expected": "beyonce"
+    },
+    {
+      "input": "A$AP Rocky",
+      "expected": "a$aprocky"
+    },
+    {
+      "input": "AC/DC",
+      "expected": "ac/dc"
+    },
+    {
+      "input": "Sigur Rós",
+      "expected": "sigurros"
+    },
+    {
+      "input": "!!!",
+      "expected": "!!!"
+    },
+    {
+      "input": "Guns N’ Roses",
+      "expected": "gunsn'roses"
+    },
+    {
+      "input": "“Weird Al” Yankovic",
+      "expected": "\"weirdal\"yankovic"
+    },
+    {
+      "input": "Jay‐Z",
+      "expected": "jay-z"
+    },
+    {
+      "input": "JAY—Z",
+      "expected": "jay-z"
+    },
+    {
+      "input": "ＦＵＬＬ ｗｉｄｔｈ",
+      "expected": "fullwidth"
+    },
+    {
+      "input": "Mötley\tCrüe",
+      "expected": "motleycrue"
+    },
+    {
+      "input": "王菲",
+      "expected": "王菲"
+    },
+    {
+      "input": "Zoë  Kravitz\n",
+      "expected": "zoekravitz"
+    },
+    {
+      "input": "ﬁnale",
+      "expected": "finale"
+    },
+    {
+      "input": "",
+      "expected": ""
+    }
+  ],
   "stripFeaturing": [
     {
       "input": "ALL THE LOVE (feat. Andre Troutman)",
@@ -125,22 +187,22 @@
     {
       "title": "Kerosene Summer (feat. Ilse)",
       "artist": "Nora Vale, Ilse",
-      "expected": "kerosene summer ␟ nora vale"
+      "expected": "kerosenesummer␟noravale"
     },
     {
       "title": "Kerosene Summer",
       "artist": "Nora Vale",
-      "expected": "kerosene summer ␟ nora vale"
+      "expected": "kerosenesummer␟noravale"
     },
     {
       "title": "HEADLINES",
       "artist": "drake",
-      "expected": "headlines ␟ drake"
+      "expected": "headlines␟drake"
     },
     {
       "title": "Déjà Vu",
       "artist": "Beyoncé, JAY‐Z",
-      "expected": "deja vu ␟ beyonce"
+      "expected": "dejavu␟beyonce"
     }
   ]
 }

@@ -95,7 +95,7 @@ describe('notification edge function (mocked, no network)', () => {
     expect(url).toBe('https://api.resend.com/emails');
     expect((options.headers as Record<string, string>)['Idempotency-Key']).toBe(row.dedupeKey);
     const payload = JSON.parse(options.body as string);
-    expect(payload.text).toContain('http://localhost:5173/matches');
+    expect(payload.text).toContain('http://localhost:5173/waiting');
     expect(payload.text).toContain('/unsubscribe?token=synthetic-token');
     expect(payload.text).not.toContain(row.email);
     expect(payload.text).not.toContain('nickname');

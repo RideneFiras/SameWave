@@ -153,9 +153,10 @@ it('authorizes RPCs with real JWTs, rejects arbitrary handles and service RPCs',
 });
 
 it('matches every normalization fixture exactly', async () => {
-  for (const name of ['normalizeText', 'stripFeaturing', 'primaryArtist'] as const) {
+  for (const name of ['normalizeText', 'compareKey', 'stripFeaturing', 'primaryArtist'] as const) {
     const fn = {
       normalizeText: 'normalize_text',
+      compareKey: 'compare_key',
       stripFeaturing: 'strip_featuring',
       primaryArtist: 'primary_artist',
     }[name];

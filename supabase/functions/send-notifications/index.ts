@@ -28,7 +28,17 @@ Deno.serve(async (request: Request) => {
     let ok = capture;
     if (!capture) {
       const base = appUrl.replace(/\/$/, '');
-      const text = `A listener with similar taste has joined.\n\nSee your matches: ${base}/matches\n\nUnsubscribe: ${base}/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
+      const lead =
+        row.kind === 'new_match'
+          ? 'A listener with similar taste has joined.'
+          : 'There is an update on one of your connection requests.';
+      const text = `${lead}
+
+Sign in to see it: ${base}/waiting
+
+You get this because you turned on email alerts. Turn them off: ${base}/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}
+
+Samewave is an independent project, not affiliated with Spotify.`;
       try {
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -37,7 +47,7 @@ Deno.serve(async (request: Request) => {
             'Content-Type': 'application/json',
             'Idempotency-Key': row.dedupeKey,
           },
-          body: JSON.stringify({ from, to: [row.email], subject: 'An update from SAMEWAVE', text }),
+          body: JSON.stringify({ from, to: [row.email], subject: 'An update from Samewave', text }),
           signal: AbortSignal.timeout(15_000),
         });
         ok = response.ok;
