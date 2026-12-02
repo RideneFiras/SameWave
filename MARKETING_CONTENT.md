@@ -1,6 +1,6 @@
 # Samewave marketing content
 
-Drafted 2026-12-02. Drafts only. **Nothing here has been posted.** The founder edits, approves and publishes each item personally, after the launch gates in PRIVACY.md are cleared and after reading each community's rules. See LAUNCH_PLAN.md for order, conditions and UTM links.
+Drafted 2026-12-02. Drafts only. **Nothing here has been posted.** The founder edits, approves and publishes each item personally, after the launch gates in docs/spec/PRIVACY.md are cleared and after reading each community's rules. See LAUNCH_PLAN.md for order, conditions and UTM links.
 
 Placeholders: `[DOMAIN]` is the production domain (not chosen yet). Other `[BRACKETED]` items are facts only the founder knows. Do not publish with a placeholder still in the text.
 

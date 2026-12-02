@@ -4,7 +4,7 @@ Drafted 2026-12-02. Status: draft for the founder.
 
 **Nothing has been posted.** No accounts were created, no moderators were contacted, no links were shared. The founder reads, edits, approves and publishes every post personally, from the founder's own accounts. Nothing in this plan is automated.
 
-**Launch is gated.** PRIVACY.md says no public launch until the founder has explicitly cleared the legal, naming and Spotify-terms gates. This plan starts at "T", the moment the founder clears those gates and the production domain is live. Until then, the only allowed work is preparation (recording videos with synthetic data, writing to moderators to ask about rules is fine, sharing a live link is not).
+**Launch is gated.** docs/spec/PRIVACY.md says no public launch until the founder has explicitly cleared the legal, naming and Spotify-terms gates. This plan starts at "T", the moment the founder clears those gates and the production domain is live. Until then, the only allowed work is preparation (recording videos with synthetic data, writing to moderators to ask about rules is fine, sharing a live link is not).
 
 **Timing reality.** Wrapped 2026 came out on 2026-12-02 (Spotify Newsroom, published 2026-12-02). Interest in Wrapped fades quickly after release; how quickly this year is not something we measured. Every day between now and T costs reach. That is a reason to clear the gates fast, not a reason to skip them.
 
@@ -92,7 +92,7 @@ T is the hour the founder clears the gates and the production site is live. Pick
 
 ### Before T (preparation, nothing public)
 
-- [ ] Gates in PRIVACY.md cleared and written down by the founder. Domain chosen. Replace `[DOMAIN]` everywhere.
+- [ ] Gates in docs/spec/PRIVACY.md cleared and written down by the founder. Domain chosen. Replace `[DOMAIN]` everywhere.
 - [ ] Founder reads the rules page, sidebar and pinned posts of every Reddit community in section 2 and fills in a dated note per community. Sends the moderator-permission messages (these may go out before T; they contain no link unless a moderator asks for one).
 - [ ] Record the five videos from MARKETING_CONTENT.md using synthetic data only. Label match screens "example data" on screen.
 - [ ] Open every UTM link from section 4 in a private window and confirm it loads and that a visit shows on /admin.
@@ -238,7 +238,7 @@ The founder is the only moderator. During launch week, check the report queue an
 | Spam or bulk requests | Check the request rate limits are holding. Review. | 48 hours. |
 | Everything else | Acknowledge and review. | 72 hours. |
 
-Principles, from PRIVACY.md: no automatic punitive action without human review. A reversible pause during review is not a punishment; a ban or deletion is, and needs the founder to have looked. Keep a private log of each report: date, type, action, date closed. Keep only the minimum needed for abuse handling and note the retention period in the privacy notice.
+Principles, from docs/spec/PRIVACY.md: no automatic punitive action without human review. A reversible pause during review is not a punishment; a ban or deletion is, and needs the founder to have looked. Keep a private log of each report: date, type, action, date closed. Keep only the minimum needed for abuse handling and note the retention period in the privacy notice.
 
 The founder tools for this are documented database procedures in OPERATIONS.md (review reports, remove an account, grant admin). There is no in-app moderation console yet.
 
@@ -304,13 +304,13 @@ The founder joining with a real profile and real lists is fine. It is one real l
 - No paid ads, influencer payments or any spending without the founder's explicit decision.
 - No payment, premium or checkout language. Premium is disabled and no payment exists.
 - No collecting or showing anything about users in public replies. If someone asks "is my friend on there", the answer is that there is no search and no directory.
-- No public launch before the founder has cleared the gates in PRIVACY.md.
+- No public launch before the founder has cleared the gates in docs/spec/PRIVACY.md.
 
 ---
 
 ## 10. Founder actions before anything goes out
 
-1. Clear and record the launch gates (PRIVACY.md; legal and naming items).
+1. Clear and record the launch gates (docs/spec/PRIVACY.md; legal and naming items).
 2. Choose the domain and replace `[DOMAIN]` in both documents.
 3. Read each Reddit community's rules, sidebar and pinned posts; record date and outcome per community.
 4. Send moderator-permission messages; wait for explicit approval.

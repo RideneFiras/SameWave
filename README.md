@@ -2,36 +2,50 @@
 
 **Find the listener whose year in music sounded like yours.**
 
-Samewave compares people's top artists, songs and genres and tells you when someone lands close to you. Matches are anonymous: you see a score and the music you share, nothing else. Names and social handles appear only after both people agree, and each person chooses exactly what to show.
+## What it is
 
-Independent project. Not affiliated with, sponsored by or endorsed by Spotify. It does not use a Spotify login or API and does not identify anyone's official Audio Twin.
+Samewave is a small web app for the weeks after Spotify Wrapped. You enter your top artists, songs and genres, and it compares them with everyone else's lists. When someone lands close to you, you both see an anonymous match: a score and the music you have in common. Names and social handles appear only after both people agree, and each person chooses exactly what to show.
+
+## Why it exists
+
+Every December millions of people post their Wrapped, and the most common reaction is "who else listens to this?". Wrapped 2026 added an "Audio Twin" card that tells you someone out there listened like you, but gives you no way to actually meet a person with your taste. Comment threads and group chats fill up with people comparing lists by hand.
+
+Samewave is the missing step: an honest, opt-in way to find a listener who is close to you and say hello.
+
+- **Honest.** If nobody is close yet, it says so. No invented activity, no fake counters.
+- **Private.** No Spotify login, no API access, no listening history. Screenshots are read on your device and never uploaded.
+- **Mutual.** Nobody learns who you are unless you both accept, and you can stop sharing at any time.
+
+Independent project. Not affiliated with, sponsored by or endorsed by Spotify. It does not identify anyone's official Audio Twin; it finds listeners with similar lists among the people who joined Samewave.
 
 ## How it works
 
-1. **Bring your lists.** Type your top five artists, songs and genres, or drop in your own Wrapped screenshots. Screenshots are read in the browser and never uploaded; you review every line before saving.
-2. **Wait, honestly.** Every time anyone saves a list it is compared with yours. If nobody is close yet the app says so. There is no invented activity.
-3. **Agree, then connect.** Send a request to an anonymous match. If they accept, each of you reveals only what you picked: a nickname and, optionally, a social handle. Either side can stop sharing, block or report at any time.
+1. **Bring your lists.** Type your top five artists, songs and genres, or drop in your own Wrapped screenshots. You review every line before saving.
+2. **Wait.** Every time anyone saves a list it is compared with yours. You get an alert when someone lands close, if you ask for one.
+3. **Agree, then connect.** Send a request to an anonymous match. If they accept, each of you reveals only what you picked: a nickname and, optionally, a social handle. Either side can stop sharing, block or report.
+
+Screenshots of the final design will be added here once it is approved.
 
 ## What is in the product
 
 | Area | Details |
 | --- | --- |
 | Accounts | Sign-in by emailed six-digit code, adults only, explicit consent for discovery and for email alerts |
-| Lists | Manual entry with ranks, on-device screenshot import (Tesseract.js, self-hosted, about 7 MB on first use), edit any time |
+| Lists | Manual entry with ranks, on-device screenshot import (Tesseract.js, self-hosted), edit any time |
 | Matching | Rank-weighted overlap across artists, songs and genres, computed in Postgres and mirrored in TypeScript, verified against shared fixtures |
 | Connections | Request, accept or decline, per-connection sharing choices, revoke, 5 free connections with fair holds and releases |
 | Safety | Block, report, row-level security on every table, identities released only by a mutual grant |
-| Notifications | In-app inbox, opt-in email alerts through an outbox with dedupe and one-click unsubscribe |
+| Notifications | In-app inbox, opt-in email alerts with dedupe and one-click unsubscribe |
 | Your data | Export as JSON, delete account immediately, pause discovery |
-| Growth | Share card (image, text, tagged link) that shows your music and never your matches |
+| Sharing | A share card (image, text, tagged link) that shows your music and never your matches |
 | Founder tools | Aggregate funnel at `/admin`, restricted to admin accounts |
-| Legal | In-app privacy notice and terms (drafts awaiting counsel), non-affiliation notice on every page and email, [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) |
+| Legal | In-app privacy notice and terms (drafts awaiting a lawyer), non-affiliation notice on every page and email, [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) |
 
 ## Built with
 
-React 19, TypeScript, Vite, plain CSS with design tokens, Supabase (Postgres, Auth, Edge Functions), Tesseract.js for on-device OCR, Vitest and Playwright. Designed to run on free tiers of Supabase, Cloudflare Pages and Resend.
+React 19, TypeScript, Vite, plain CSS with design tokens, Supabase (Postgres, Auth, Edge Functions), Tesseract.js for on-device OCR, Vitest and Playwright. Designed to run on the free tiers of Supabase, Cloudflare Pages and Resend.
 
-**Privacy by construction:** a strict Content-Security-Policy lets the browser talk only to the site and its own Supabase project; a browser test fails if a screenshot import contacts any other origin; the service key never reaches the frontend.
+A strict Content-Security-Policy lets the browser talk only to the site and its own Supabase project, a browser test fails if a screenshot import contacts any other origin, and the service key never reaches the frontend.
 
 ## Status
 
@@ -109,6 +123,7 @@ docs/                       Research notes and screenshots
 | [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) | Open legal items with sources |
 | [CONTRACTS.md](CONTRACTS.md) | Backend contract: tables, RPCs, rules |
 | [STATUS.md](STATUS.md) | Build log |
+| [docs/spec/](docs/spec/) | The original brief the product was built from: product, design, architecture, privacy, infrastructure, launch |
 
 ## License
 
