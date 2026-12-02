@@ -65,7 +65,7 @@ Done and verified:
 
 Next: step 3 (restart Supabase with config, OTP email template, `.env.example`, `.env.local`), then steps 4 to 6.
 
-## Final checkpoint 2026-12-03 (local MVP complete)
+## Final checkpoint 2026-12-03 (product complete on the local stack)
 
 All six planned steps are done. Verified in this session:
 - `npm run typecheck`, `npm run lint`: clean. `npm run build`: succeeds, writes `dist/_headers` with the CSP.

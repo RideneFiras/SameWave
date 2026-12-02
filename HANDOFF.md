@@ -1,6 +1,6 @@
 # Handoff
 
-Written 2026-12-03. The MVP is built, runs locally end to end, and is tested. Nothing has been deployed, no external account or resource was created, no email was sent to a real address, nothing was posted and no money was spent. Your private example folder was read locally only; it is gitignored and none of its content is in the repository, the tests or the documents.
+Written 2026-12-03. The product is built, runs locally end to end, and is tested. Nothing has been deployed, no external account or resource was created, no email was sent to a real address, nothing was posted and no money was spent. Your private example folder was read locally only; it is gitignored and none of its content is in the repository, the tests or the documents.
 
 What is left is only what needs you: approvals, sign-ins, a few decisions, and legal sign-off.
 

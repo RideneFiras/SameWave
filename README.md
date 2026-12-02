@@ -1,10 +1,41 @@
 # Samewave
 
-Samewave pairs listeners whose year in music looks alike. You enter your top artists and songs (by hand, or read from your own Wrapped screenshots on your device), then wait. When a similar listener joins, both of you see an anonymous match: a score and the music you share. Names and handles appear only after both agree, and only the items each person chose.
+**Find the listener whose year in music sounded like yours.**
+
+Samewave compares people's top artists, songs and genres and tells you when someone lands close to you. Matches are anonymous: you see a score and the music you share, nothing else. Names and social handles appear only after both people agree, and each person chooses exactly what to show.
 
 Independent project. Not affiliated with, sponsored by or endorsed by Spotify. It does not use a Spotify login or API and does not identify anyone's official Audio Twin.
 
-Status: local MVP, complete and tested. Not deployed. See [HANDOFF.md](HANDOFF.md) for what the founder needs to do next.
+## How it works
+
+1. **Bring your lists.** Type your top five artists, songs and genres, or drop in your own Wrapped screenshots. Screenshots are read in the browser and never uploaded; you review every line before saving.
+2. **Wait, honestly.** Every time anyone saves a list it is compared with yours. If nobody is close yet the app says so. There is no invented activity.
+3. **Agree, then connect.** Send a request to an anonymous match. If they accept, each of you reveals only what you picked: a nickname and, optionally, a social handle. Either side can stop sharing, block or report at any time.
+
+## What is in the product
+
+| Area | Details |
+| --- | --- |
+| Accounts | Sign-in by emailed six-digit code, adults only, explicit consent for discovery and for email alerts |
+| Lists | Manual entry with ranks, on-device screenshot import (Tesseract.js, self-hosted, about 7 MB on first use), edit any time |
+| Matching | Rank-weighted overlap across artists, songs and genres, computed in Postgres and mirrored in TypeScript, verified against shared fixtures |
+| Connections | Request, accept or decline, per-connection sharing choices, revoke, 5 free connections with fair holds and releases |
+| Safety | Block, report, row-level security on every table, identities released only by a mutual grant |
+| Notifications | In-app inbox, opt-in email alerts through an outbox with dedupe and one-click unsubscribe |
+| Your data | Export as JSON, delete account immediately, pause discovery |
+| Growth | Share card (image, text, tagged link) that shows your music and never your matches |
+| Founder tools | Aggregate funnel at `/admin`, restricted to admin accounts |
+| Legal | In-app privacy notice and terms (drafts awaiting counsel), non-affiliation notice on every page and email, [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) |
+
+## Built with
+
+React 19, TypeScript, Vite, plain CSS with design tokens, Supabase (Postgres, Auth, Edge Functions), Tesseract.js for on-device OCR, Vitest and Playwright. Designed to run on free tiers of Supabase, Cloudflare Pages and Resend.
+
+**Privacy by construction:** a strict Content-Security-Policy lets the browser talk only to the site and its own Supabase project; a browser test fails if a screenshot import contacts any other origin; the service key never reaches the frontend.
+
+## Status
+
+The product is complete and tested end to end on a local stack. It is not deployed yet: hosting, email sending and the legal sign-off need the founder. See [HANDOFF.md](HANDOFF.md).
 
 ## Run it
 
@@ -78,3 +109,7 @@ docs/                       Research notes and screenshots
 | [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) | Open legal items with sources |
 | [CONTRACTS.md](CONTRACTS.md) | Backend contract: tables, RPCs, rules |
 | [STATUS.md](STATUS.md) | Build log |
+
+## License
+
+All rights reserved. No license is granted to copy, modify or redistribute this code.
