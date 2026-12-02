@@ -21,6 +21,7 @@ export default tseslint.config(
   },
   {
     files: ['scripts/**', '*.config.{js,ts}', 'tests/**', 'e2e/**'],
-    languageOptions: { globals: { ...globals.node } },
+    // Scripts also contain functions evaluated inside a Playwright page.
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 );

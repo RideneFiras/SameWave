@@ -54,3 +54,13 @@ Next steps, in order:
 4. Synthetic OCR fixtures + import unit tests; Playwright journeys (demo and real Supabase with two users); screenshots at 390x844 and 1440x900; one refinement pass.
 5. Docs: README, HANDOFF, DEPLOYMENT, OPERATIONS, MATCHING_ALGORITHM, WRAPPED_IMPORT_RESULTS, LAUNCH_PLAN, MARKETING_CONTENT, LEGAL_CHECKLIST, DESIGN_DECISION; `public/_headers`; remove concept routes from production.
 6. Check `npx wrangler whoami` and `npx supabase projects list` (read-only) for the auth checklist.
+
+## Checkpoint 2026-12-02 ~23:10
+
+Done and verified:
+- Step 1 (merge) and step 2 complete: all screens (`src/screens/`), `src/styles/app.css`, router with guards in `src/App.tsx`.
+- `npx tsc -b` clean, `npx eslint .` clean, `npm test` 21 passed.
+- `node scripts/screenshots.mjs` drives the whole demo journey (landing, sign-in, onboarding, music, waiting, three listeners join, match, request, acceptance, report dialog, inbox, card, settings, admin, privacy, 404) at 390x844 and 1440x900 with no console errors and no horizontal overflow. Output in `docs/screenshots/final/`.
+- Refinement pass 1 from screenshots: masthead aligned to the content column, desktop hero CTA now above the fold at 1440x900, match score spacing.
+
+Next: step 3 (restart Supabase with config, OTP email template, `.env.example`, `.env.local`), then steps 4 to 6.

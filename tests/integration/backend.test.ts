@@ -179,8 +179,8 @@ it('matches every scoring fixture including reverse spelling, order, depths and 
     listeners[name] = await user(music);
   for (const fixture of matching) {
     const result = await db.query('select app_private.compute_match($1,$2) value', [
-      listeners[fixture.a].id,
-      listeners[fixture.b].id,
+      listeners[fixture.a]!.id,
+      listeners[fixture.b]!.id,
     ]);
     expect(result.rows[0].value, `${fixture.a}/${fixture.b}`).toEqual(fixture.expected);
   }

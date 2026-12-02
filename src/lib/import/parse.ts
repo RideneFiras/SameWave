@@ -258,7 +258,7 @@ function extractList(lines: RankedLine[]): RankedLine[] {
 /** Parse "33,848", "33.848", "33 848", "33’848" style counts. */
 export function parseCount(text: string): number | null {
   const t = toAsciiDigits(text).trim();
-  if (!/^\d{1,3}([\s.,’'  ]\d{3})*$|^\d{1,7}$/.test(t)) return null;
+  if (!/^\d{1,3}([\s.,\u2019'\u00a0\u202f]\d{3})*$|^\d{1,7}$/.test(t)) return null;
   const n = Number(t.replace(/\D/g, ''));
   return Number.isFinite(n) && n > 0 && n <= 600_000 ? n : null;
 }
