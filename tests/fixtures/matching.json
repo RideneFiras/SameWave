@@ -1,0 +1,494 @@
+[
+  {
+    "a": "base",
+    "b": "identical",
+    "expected": {
+      "score": 100,
+      "evidence": {
+        "artists": {
+          "similarity": 1,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun",
+            "Marlowe & The Tide"
+          ]
+        },
+        "tracks": {
+          "similarity": 1,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Night Bus North — DJ Okapi Sun",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 1,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk",
+            "Deep House",
+            "Shoegaze",
+            "Bedroom Pop"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 5
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "close",
+    "expected": {
+      "score": 67,
+      "evidence": {
+        "artists": {
+          "similarity": 0.592,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.745,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 0.71,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk",
+            "Shoegaze",
+            "Bedroom Pop"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 5
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "similar",
+    "expected": {
+      "score": 37,
+      "evidence": {
+        "artists": {
+          "similarity": 0.471,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.237,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale"
+          ]
+        },
+        "genres": {
+          "similarity": 0.421,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 3
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "weak",
+    "expected": {
+      "score": 11,
+      "evidence": {
+        "artists": {
+          "similarity": 0.093,
+          "shared": [
+            "Velvet Antenna"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.177,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 0,
+          "shared": []
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 2
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "dissimilar",
+    "expected": null
+  },
+  {
+    "a": "base",
+    "b": "artistsOnly",
+    "expected": {
+      "score": 80,
+      "evidence": {
+        "artists": {
+          "similarity": 1,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun",
+            "Marlowe & The Tide"
+          ]
+        },
+        "tracks": {
+          "similarity": null,
+          "shared": []
+        },
+        "genres": {
+          "similarity": null,
+          "shared": []
+        },
+        "capped": true,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 0,
+          "genres": 0
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "tracksOnly",
+    "expected": {
+      "score": 80,
+      "evidence": {
+        "artists": {
+          "similarity": null,
+          "shared": []
+        },
+        "tracks": {
+          "similarity": 1,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Night Bus North — DJ Okapi Sun",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 1,
+          "shared": [
+            "Dream Pop"
+          ]
+        },
+        "capped": true,
+        "comparedDepth": {
+          "artists": 0,
+          "tracks": 5,
+          "genres": 1
+        }
+      }
+    }
+  },
+  {
+    "a": "artistsOnly",
+    "b": "tracksOnly",
+    "expected": null
+  },
+  {
+    "a": "base",
+    "b": "incomplete",
+    "expected": null
+  },
+  {
+    "a": "base",
+    "b": "deep",
+    "expected": {
+      "score": 100,
+      "evidence": {
+        "artists": {
+          "similarity": 1,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun",
+            "Marlowe & The Tide"
+          ]
+        },
+        "tracks": {
+          "similarity": 1,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Night Bus North — DJ Okapi Sun",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 1,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk",
+            "Deep House",
+            "Shoegaze",
+            "Bedroom Pop"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 5
+        }
+      }
+    }
+  },
+  {
+    "a": "deep",
+    "b": "base",
+    "expected": {
+      "score": 100,
+      "evidence": {
+        "artists": {
+          "similarity": 1,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun",
+            "Marlowe & The Tide"
+          ]
+        },
+        "tracks": {
+          "similarity": 1,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Night Bus North — DJ Okapi Sun",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 1,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk",
+            "Deep House",
+            "Shoegaze",
+            "Bedroom Pop"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 5
+        }
+      }
+    }
+  },
+  {
+    "a": "base",
+    "b": "sameTitleOtherArtist",
+    "expected": null
+  },
+  {
+    "a": "base",
+    "b": "accents",
+    "expected": {
+      "score": 100,
+      "evidence": {
+        "artists": {
+          "similarity": 1,
+          "shared": [
+            "Velvet Antenna",
+            "Nora Vale",
+            "The Paper Kites Club",
+            "DJ Okapi Sun",
+            "Marlowe & The Tide"
+          ]
+        },
+        "tracks": {
+          "similarity": 1,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Night Bus North — DJ Okapi Sun",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 1,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 2
+        }
+      }
+    }
+  },
+  {
+    "a": "close",
+    "b": "similar",
+    "expected": {
+      "score": 42,
+      "evidence": {
+        "artists": {
+          "similarity": 0.477,
+          "shared": [
+            "Nora Vale",
+            "Velvet Antenna",
+            "The Paper Kites Club",
+            "Hollow Coast"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.36,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Paper Moons — Hollow Coast"
+          ]
+        },
+        "genres": {
+          "similarity": 0.421,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 3
+        }
+      }
+    }
+  },
+  {
+    "a": "similar",
+    "b": "weak",
+    "expected": {
+      "score": 31,
+      "evidence": {
+        "artists": {
+          "similarity": 0.36,
+          "shared": [
+            "Velvet Antenna",
+            "Hollow Coast",
+            "Juniper Static"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.36,
+          "shared": [
+            "Paper Moons — Hollow Coast",
+            "Low Tide Radio — Velvet Antenna",
+            "Copper Wire — Juniper Static"
+          ]
+        },
+        "genres": {
+          "similarity": 0,
+          "shared": []
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 2
+        }
+      }
+    }
+  },
+  {
+    "a": "close",
+    "b": "base",
+    "expected": {
+      "score": 67,
+      "evidence": {
+        "artists": {
+          "similarity": 0.592,
+          "shared": [
+            "Nora Vale",
+            "Velvet Antenna",
+            "The Paper Kites Club",
+            "DJ Okapi Sun"
+          ]
+        },
+        "tracks": {
+          "similarity": 0.745,
+          "shared": [
+            "Low Tide Radio — Velvet Antenna",
+            "Kerosene Summer — Nora Vale",
+            "Glasshouse — The Paper Kites Club",
+            "Salt — Marlowe & The Tide"
+          ]
+        },
+        "genres": {
+          "similarity": 0.71,
+          "shared": [
+            "Dream Pop",
+            "Indie Folk",
+            "Shoegaze",
+            "Bedroom Pop"
+          ]
+        },
+        "capped": false,
+        "comparedDepth": {
+          "artists": 5,
+          "tracks": 5,
+          "genres": 5
+        }
+      }
+    }
+  }
+]

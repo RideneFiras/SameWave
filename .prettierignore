@@ -1,0 +1,10 @@
+dist
+node_modules
+.worktrees
+public/ocr
+package-lock.json
+supabase/.temp
+playwright-report
+test-results
+*.md
+Firas example

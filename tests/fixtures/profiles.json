@@ -1,0 +1,83 @@
+{
+  "note": "Synthetic listeners with invented artists. Used by unit tests, SQL parity tests, seeds and the demo backend.",
+  "profiles": {
+    "base": {
+      "artists": ["Velvet Antenna", "Nora Vale", "The Paper Kites Club", "DJ Okapi Sun", "Marlowe & The Tide"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer", "Nora Vale"], ["Glasshouse", "The Paper Kites Club"], ["Night Bus North", "DJ Okapi Sun"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Dream Pop", "Indie Folk", "Deep House", "Shoegaze", "Bedroom Pop"],
+      "minutes": 41250
+    },
+    "identical": {
+      "artists": ["velvet antenna", "NORA VALE", "The Paper Kites Club", "DJ Okapi Sun", "Marlowe & The Tide"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer (feat. Ilse)", "Nora Vale, Ilse"], ["Glasshouse", "The Paper Kites Club"], ["Night Bus North", "DJ Okapi Sun"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Dream Pop", "Indie Folk", "Deep House", "Shoegaze", "Bedroom Pop"],
+      "minutes": 12000
+    },
+    "close": {
+      "artists": ["Nora Vale", "Velvet Antenna", "The Paper Kites Club", "DJ Okapi Sun", "Hollow Coast"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer", "Nora Vale"], ["Glasshouse", "The Paper Kites Club"], ["Paper Moons", "Hollow Coast"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Dream Pop", "Indie Folk", "Shoegaze", "Slowcore", "Bedroom Pop"],
+      "minutes": null
+    },
+    "similar": {
+      "artists": ["Velvet Antenna", "Hollow Coast", "Nora Vale", "Juniper Static", "The Paper Kites Club"],
+      "tracks": [["Kerosene Summer", "Nora Vale"], ["Paper Moons", "Hollow Coast"], ["Low Tide Radio", "Velvet Antenna"], ["Copper Wire", "Juniper Static"], ["Seventeen Floors", "Juniper Static"]],
+      "genres": ["Indie Folk", "Dream Pop", "Slowcore"],
+      "minutes": 8000
+    },
+    "weak": {
+      "artists": ["Juniper Static", "Hollow Coast", "Velvet Antenna", "Brass Meridian", "Okonkwo Twins"],
+      "tracks": [["Copper Wire", "Juniper Static"], ["Paper Moons", "Hollow Coast"], ["Low Tide Radio", "Velvet Antenna"], ["Longitude", "Brass Meridian"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Slowcore", "Jazz Fusion"],
+      "minutes": 500
+    },
+    "dissimilar": {
+      "artists": ["Brass Meridian", "Okonkwo Twins", "Ferrum", "La Ciudad Dormida", "Kaito Rain"],
+      "tracks": [["Longitude", "Brass Meridian"], ["Harmattan", "Okonkwo Twins"], ["Anvil Hymn", "Ferrum"], ["Madrugada", "La Ciudad Dormida"], ["Neon Koi", "Kaito Rain"]],
+      "genres": ["Jazz Fusion", "Afrobeat", "Doom Metal"],
+      "minutes": 90000
+    },
+    "artistsOnly": {
+      "artists": ["Velvet Antenna", "Nora Vale", "The Paper Kites Club", "DJ Okapi Sun", "Marlowe & The Tide"],
+      "tracks": [],
+      "genres": [],
+      "minutes": null
+    },
+    "tracksOnly": {
+      "artists": [],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer", "Nora Vale"], ["Glasshouse", "The Paper Kites Club"], ["Night Bus North", "DJ Okapi Sun"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Dream Pop"],
+      "minutes": null
+    },
+    "incomplete": {
+      "artists": ["Velvet Antenna", "Nora Vale", "The Paper Kites Club"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"]],
+      "genres": ["Dream Pop"],
+      "minutes": null
+    },
+    "deep": {
+      "artists": ["Velvet Antenna", "Nora Vale", "The Paper Kites Club", "DJ Okapi Sun", "Marlowe & The Tide", "Hollow Coast", "Juniper Static", "Brass Meridian", "Ferrum", "Kaito Rain", "Okonkwo Twins", "La Ciudad Dormida"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer", "Nora Vale"], ["Glasshouse", "The Paper Kites Club"], ["Night Bus North", "DJ Okapi Sun"], ["Salt", "Marlowe & The Tide"], ["Paper Moons", "Hollow Coast"], ["Copper Wire", "Juniper Static"], ["Longitude", "Brass Meridian"]],
+      "genres": ["Dream Pop", "Indie Folk", "Deep House", "Shoegaze", "Bedroom Pop", "Slowcore", "Jazz Fusion"],
+      "minutes": 150000
+    },
+    "sameTitleOtherArtist": {
+      "artists": ["Ferrum", "Kaito Rain", "Brass Meridian", "Okonkwo Twins", "La Ciudad Dormida"],
+      "tracks": [["Low Tide Radio", "Ferrum"], ["Kerosene Summer", "Kaito Rain"], ["Glasshouse", "Brass Meridian"], ["Night Bus North", "Okonkwo Twins"], ["Salt", "La Ciudad Dormida"]],
+      "genres": ["Doom Metal"],
+      "minutes": null
+    },
+    "accents": {
+      "artists": ["Vélvet  Antenna", "Nóra Vale", "the paper kites club", "DJ Okapi Sun", "Marlowe & The Tide", "Velvet Antenna"],
+      "tracks": [["Low Tide Radio", "Velvet Antenna"], ["Kerosene Summer", "Nora Vale"], ["Glasshouse", "The Paper Kites Club"], ["Night Bus North [feat. Someone]", "DJ Okapi Sun"], ["Salt", "Marlowe & The Tide"]],
+      "genres": ["Dream Pop", "dream pop", "Indie Folk"],
+      "minutes": null
+    }
+  },
+  "pairs": [
+    ["base", "identical"], ["base", "close"], ["base", "similar"], ["base", "weak"], ["base", "dissimilar"],
+    ["base", "artistsOnly"], ["base", "tracksOnly"], ["artistsOnly", "tracksOnly"], ["base", "incomplete"],
+    ["base", "deep"], ["deep", "base"], ["base", "sameTitleOtherArtist"], ["base", "accents"], ["close", "similar"],
+    ["similar", "weak"], ["close", "base"]
+  ]
+}

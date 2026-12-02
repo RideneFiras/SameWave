@@ -1,0 +1,241 @@
+/**
+ * Shared contracts between the UI, the demo backend and the Supabase backend.
+ * The Supabase RPCs described in CONTRACTS.md return these shapes as JSON.
+ */
+
+export interface ArtistEntry {
+  name: string;
+}
+export interface TrackEntry {
+  title: string;
+  /** Artist credit as typed or imported. Required for a track to be saved. */
+  artist: string;
+}
+export interface GenreEntry {
+  name: string;
+}
+
+/** Order in each array is the rank: index 0 is rank 1. */
+export interface MusicProfile {
+  artists: ArtistEntry[];
+  tracks: TrackEntry[];
+  genres: GenreEntry[];
+  /** Shown to the owner only. Never used for matching. */
+  minutes: number | null;
+}
+
+export const LIMITS = {
+  maxArtists: 20,
+  maxTracks: 20,
+  maxGenres: 10,
+  minCoreItems: 5,
+  minSharedCore: 3,
+  nicknameMin: 2,
+  nicknameMax: 24,
+  nameMax: 120,
+  handleMax: 60,
+  freeConnections: 5,
+  requestExpiryDays: 7,
+} as const;
+
+export type ShareField = 'nickname' | 'social' | 'top_lists';
+export const SHARE_FIELDS: readonly ShareField[] = ['nickname', 'social', 'top_lists'];
+
+export type SocialPlatform = 'instagram' | 'x' | 'tiktok' | 'discord' | 'lastfm' | 'other';
+export const SOCIAL_PLATFORMS: readonly SocialPlatform[] = [
+  'instagram',
+  'x',
+  'tiktok',
+  'discord',
+  'lastfm',
+  'other',
+];
+
+export interface Contact {
+  platform: SocialPlatform;
+  handle: string;
+}
+
+export interface Profile {
+  nickname: string;
+  adultAttested: boolean;
+  discoverable: boolean;
+  emailAlerts: boolean;
+  createdAt: string;
+}
+
+export interface Entitlement {
+  limit: number;
+  consumed: number;
+  reserved: number;
+  /** True when the founder has enabled the temporary launch mode on the server. */
+  unlimited: boolean;
+}
+
+export interface Me {
+  profile: Profile | null;
+  music: MusicProfile;
+  contact: Contact | null;
+  entitlement: Entitlement;
+  /** True when the music profile meets the minimum needed for matching. */
+  searchable: boolean;
+  isAdmin: boolean;
+}
+
+export interface CategoryEvidence {
+  /** 0..1 similarity for the category, or null when not comparable. */
+  similarity: number | null;
+  shared: string[];
+}
+
+export interface MatchEvidence {
+  artists: CategoryEvidence;
+  tracks: CategoryEvidence;
+  genres: CategoryEvidence;
+  /** True when only one of artists/tracks was comparable and the score was capped. */
+  capped: boolean;
+  comparedDepth: { artists: number; tracks: number; genres: number };
+}
+
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
+
+export interface RequestSummary {
+  id: string;
+  direction: 'incoming' | 'outgoing';
+  status: RequestStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** Fields the sender offered to share. */
+  offeredFields: ShareField[];
+}
+
+export interface MatchView {
+  matchId: string;
+  score: number;
+  algorithmVersion: string;
+  evidence: MatchEvidence;
+  createdAt: string;
+  request: RequestSummary | null;
+  connected: boolean;
+}
+
+export interface RevealedInfo {
+  nickname?: string;
+  social?: Contact;
+  topLists?: MusicProfile;
+}
+
+export interface ConnectionView {
+  matchId: string;
+  score: number;
+  connectedAt: string;
+  /** What the other listener currently shares with me. */
+  theirs: RevealedInfo;
+  /** Fields I currently share with them. */
+  mine: ShareField[];
+}
+
+export type NotificationKind =
+  'new_match' | 'request_received' | 'request_accepted' | 'request_declined' | 'request_expired';
+
+export interface NotificationView {
+  id: string;
+  kind: NotificationKind;
+  matchId: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export type ReportReason = 'harassment' | 'spam' | 'impersonation' | 'underage' | 'other';
+
+export type FunnelEvent =
+  | 'visit'
+  | 'signup'
+  | 'profile_completed'
+  | 'waiting'
+  | 'match_created'
+  | 'request_sent'
+  | 'request_accepted'
+  | 'share'
+  | 'quota_reached';
+
+export interface FunnelReport {
+  generatedAt: string;
+  totals: Record<FunnelEvent, number>;
+  matchCoverage: { searchableProfiles: number; withMatch: number };
+  medianHoursToFirstMatch: number | null;
+  daily: { day: string; event: FunnelEvent; count: number }[];
+}
+
+export type ErrorCode =
+  | 'not_authenticated'
+  | 'profile_incomplete'
+  | 'invalid_input'
+  | 'rate_limited'
+  | 'quota_exhausted'
+  | 'not_available'
+  | 'not_allowed'
+  | 'network'
+  | 'unknown';
+
+export class BackendError extends Error {
+  code: ErrorCode;
+  constructor(code: ErrorCode, message?: string) {
+    super(message ?? code);
+    this.code = code;
+    this.name = 'BackendError';
+  }
+}
+
+export interface Session {
+  userId: string;
+  /** Sign-in email. Shown to the owner in settings only; never shared. */
+  email: string | null;
+}
+
+export interface ProfileInput {
+  nickname: string;
+  adultAttested: boolean;
+  discoverable: boolean;
+  emailAlerts: boolean;
+}
+
+export interface Backend {
+  readonly mode: 'demo' | 'supabase';
+
+  getSession(): Promise<Session | null>;
+  onAuthChange(listener: (session: Session | null) => void): () => void;
+  /** Sends a one-time sign-in link/code to the address. */
+  signInWithEmail(email: string): Promise<void>;
+  /** Completes sign-in with the emailed 6-digit code. */
+  verifyEmailCode(email: string, code: string): Promise<void>;
+  googleEnabled: boolean;
+  signInWithGoogle(): Promise<void>;
+  signOut(): Promise<void>;
+
+  getMe(): Promise<Me>;
+  saveProfile(input: ProfileInput): Promise<void>;
+  saveMusic(music: MusicProfile): Promise<void>;
+  setDiscoverable(value: boolean): Promise<void>;
+  setEmailAlerts(value: boolean): Promise<void>;
+  saveContact(contact: Contact | null): Promise<void>;
+
+  listMatches(): Promise<MatchView[]>;
+  sendRequest(matchId: string, fields: ShareField[]): Promise<void>;
+  respondToRequest(requestId: string, action: 'accept' | 'decline', fields: ShareField[]): Promise<void>;
+  cancelRequest(requestId: string): Promise<void>;
+  listConnections(): Promise<ConnectionView[]>;
+  /** Replaces the set of fields I share with this connection; empty revokes all. */
+  updateSharing(matchId: string, fields: ShareField[]): Promise<void>;
+  blockMatch(matchId: string): Promise<void>;
+  reportMatch(matchId: string, reason: ReportReason, details: string): Promise<void>;
+
+  listNotifications(): Promise<NotificationView[]>;
+  markNotificationsRead(ids: string[]): Promise<void>;
+
+  exportMyData(): Promise<unknown>;
+  deleteAccount(): Promise<void>;
+
+  trackEvent(event: 'visit' | 'share'): Promise<void>;
+  adminFunnel(): Promise<FunnelReport>;
+}

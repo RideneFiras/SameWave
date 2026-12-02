@@ -1,0 +1,146 @@
+{
+  "normalizeText": [
+    {
+      "input": "  Beyoncé  ",
+      "expected": "beyonce"
+    },
+    {
+      "input": "A$AP Rocky",
+      "expected": "a$ap rocky"
+    },
+    {
+      "input": "AC/DC",
+      "expected": "ac/dc"
+    },
+    {
+      "input": "Sigur Rós",
+      "expected": "sigur ros"
+    },
+    {
+      "input": "!!!",
+      "expected": "!!!"
+    },
+    {
+      "input": "Guns N’ Roses",
+      "expected": "guns n' roses"
+    },
+    {
+      "input": "“Weird Al” Yankovic",
+      "expected": "\"weird al\" yankovic"
+    },
+    {
+      "input": "Jay‐Z",
+      "expected": "jay-z"
+    },
+    {
+      "input": "JAY—Z",
+      "expected": "jay-z"
+    },
+    {
+      "input": "ＦＵＬＬ ｗｉｄｔｈ",
+      "expected": "full width"
+    },
+    {
+      "input": "Mötley\tCrüe",
+      "expected": "motley crue"
+    },
+    {
+      "input": "王菲",
+      "expected": "王菲"
+    },
+    {
+      "input": "Zoë  Kravitz\n",
+      "expected": "zoe kravitz"
+    },
+    {
+      "input": "ﬁnale",
+      "expected": "finale"
+    },
+    {
+      "input": "",
+      "expected": ""
+    }
+  ],
+  "stripFeaturing": [
+    {
+      "input": "ALL THE LOVE (feat. Andre Troutman)",
+      "expected": "ALL THE LOVE"
+    },
+    {
+      "input": "Song [ft. Someone]",
+      "expected": "Song"
+    },
+    {
+      "input": "Song (with Friend)",
+      "expected": "Song"
+    },
+    {
+      "input": "Song feat. Other",
+      "expected": "Song"
+    },
+    {
+      "input": "Song (Live)",
+      "expected": "Song (Live)"
+    },
+    {
+      "input": "Featuring You",
+      "expected": "Featuring You"
+    },
+    {
+      "input": "Song (feat. Andre Troutm",
+      "expected": "Song"
+    },
+    {
+      "input": "The Feat",
+      "expected": "The Feat"
+    }
+  ],
+  "primaryArtist": [
+    {
+      "input": "Kanye West, Ye, Andre Troutman",
+      "expected": "Kanye West"
+    },
+    {
+      "input": "Tyler, The Creator",
+      "expected": "Tyler, The Creator"
+    },
+    {
+      "input": "Tyler, The Creator, Frank Ocean",
+      "expected": "Tyler, The Creator"
+    },
+    {
+      "input": "Drake",
+      "expected": "Drake"
+    },
+    {
+      "input": "Nora Vale feat. Ilse",
+      "expected": "Nora Vale"
+    },
+    {
+      "input": "  Earth, Wind & Fire ",
+      "expected": "Earth"
+    }
+  ],
+  "trackKey": [
+    {
+      "title": "Kerosene Summer (feat. Ilse)",
+      "artist": "Nora Vale, Ilse",
+      "expected": "kerosene summer ␟ nora vale"
+    },
+    {
+      "title": "Kerosene Summer",
+      "artist": "Nora Vale",
+      "expected": "kerosene summer ␟ nora vale"
+    },
+    {
+      "title": "HEADLINES",
+      "artist": "drake",
+      "expected": "headlines ␟ drake"
+    },
+    {
+      "title": "Déjà Vu",
+      "artist": "Beyoncé, JAY‐Z",
+      "expected": "deja vu ␟ beyonce"
+    }
+  ]
+}

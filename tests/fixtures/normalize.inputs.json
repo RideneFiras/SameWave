@@ -1,0 +1,6 @@
+{
+  "normalizeText": ["  Beyoncé  ", "A$AP Rocky", "AC/DC", "Sigur Rós", "!!!", "Guns N’ Roses", "“Weird Al” Yankovic", "Jay‐Z", "JAY—Z", "ＦＵＬＬ ｗｉｄｔｈ", "Mötley\tCrüe", "王菲", "Zoë  Kravitz\n", "ﬁnale", ""],
+  "stripFeaturing": ["ALL THE LOVE (feat. Andre Troutman)", "Song [ft. Someone]", "Song (with Friend)", "Song feat. Other", "Song (Live)", "Featuring You", "Song (feat. Andre Troutm", "The Feat"],
+  "primaryArtist": ["Kanye West, Ye, Andre Troutman", "Tyler, The Creator", "Tyler, The Creator, Frank Ocean", "Drake", "Nora Vale feat. Ilse", "  Earth, Wind & Fire "],
+  "trackKey": [["Kerosene Summer (feat. Ilse)", "Nora Vale, Ilse"], ["Kerosene Summer", "Nora Vale"], ["HEADLINES", "drake"], ["Déjà Vu", "Beyoncé, JAY‐Z"]]
+}
