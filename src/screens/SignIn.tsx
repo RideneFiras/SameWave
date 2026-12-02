@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Shell } from '../components/Shell';
-import { Button, Field, Loading, Notice, PageHead } from '../components/ui';
+import { Button, ErrorState, Field, Loading, Notice, PageHead } from '../components/ui';
 import { errorCode, errorMessage, useApp } from '../state/AppContext';
 
 export function SignIn() {
-  const { backend, session, me } = useApp();
+  const { backend, session, me, meError, refresh } = useApp();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [stage, setStage] = useState<'email' | 'code'>('email');
@@ -14,6 +14,14 @@ export function SignIn() {
   const demo = backend.mode === 'demo';
 
   if (session && me) return <Navigate to={me.profile ? '/waiting' : '/onboarding'} replace />;
+  // Signed in, but the account has not loaded yet (or failed to): never leave a dead form on screen.
+  if (session) {
+    return (
+      <Shell narrow>
+        {meError ? <ErrorState code={meError} retry={() => void refresh()} /> : <Loading label="Opening your account" />}
+      </Shell>
+    );
+  }
 
   async function send(e: FormEvent) {
     e.preventDefault();

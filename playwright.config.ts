@@ -25,9 +25,14 @@ export default defineConfig({
     },
     {
       // Needs the local Supabase stack (npm run db:start) and .env.local.
+      // Run on its own (npm run test:e2e:real): the local auth container times out when it
+      // competes for CPU with the on-device OCR tests.
       name: 'supabase',
       testMatch: /supabase\..*\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], baseURL: REAL },
+      // The local Docker database can take seconds to commit on a busy disk.
+      expect: { timeout: 30_000 },
+      timeout: 180_000,
     },
   ],
   webServer: [

@@ -21,13 +21,13 @@ export async function requestCode(page: Page, email: string) {
   await page.goto('/start');
   await page.getByLabel('Email address').fill(email);
   await page.getByRole('button', { name: 'Send me a code' }).click();
-  await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible({ timeout: 45_000 });
 }
 
 export async function enterCode(page: Page, code: string) {
   await page.getByLabel('Six-digit code').fill(code);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'How you appear.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How you appear.' })).toBeVisible({ timeout: 30_000 });
 }
 
 export async function fillProfile(page: Page, nickname: string, opts: { alerts?: boolean } = {}) {
