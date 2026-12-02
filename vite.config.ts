@@ -3,8 +3,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, strictPort: true, host: '127.0.0.1' },
-  preview: { port: 4173, strictPort: true, host: '127.0.0.1' },
+  server: { port: 5273, strictPort: true, host: '127.0.0.1' },
+  preview: { port: 4273, strictPort: true, host: '127.0.0.1' },
   build: { sourcemap: false, target: 'es2022' },
   test: {
     projects: [

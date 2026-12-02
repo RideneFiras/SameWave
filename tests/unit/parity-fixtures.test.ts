@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compareProfiles } from '../../src/lib/matching';
-import { normalizeText, primaryArtist, stripFeaturing, trackKey } from '../../src/lib/normalize';
+import { compareKey, normalizeText, primaryArtist, stripFeaturing, trackKey } from '../../src/lib/normalize';
 import { fixtureUrl, loadProfiles, readJson } from './helpers';
 
 /**
@@ -27,6 +27,7 @@ describe('parity fixtures', () => {
     }>('normalize.inputs.json');
     check('normalize.json', {
       normalizeText: inputs.normalizeText.map((input) => ({ input, expected: normalizeText(input) })),
+      compareKey: inputs.normalizeText.map((input) => ({ input, expected: compareKey(input) })),
       stripFeaturing: inputs.stripFeaturing.map((input) => ({
         input,
         expected: stripFeaturing(input),

@@ -13,3 +13,4 @@ supabase/.branches/
 *.local
 .DS_Store
 coverage/
+public/ocr/
