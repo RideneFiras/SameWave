@@ -164,6 +164,15 @@ function findLabel(rows: Row[], keys: readonly string[]): Segment | null {
     const whole = squash(row.segments.map((s) => s.text).join(' '));
     if (wanted.some((k) => whole.includes(k))) return row.segments[0] ?? null;
   }
+  // A heading wrapped over two lines ("My Minutes" / "Listened"). The lower line is
+  // returned so that "below the label" still means below the whole heading.
+  for (let i = 0; i + 1 < rows.length; i += 1) {
+    const upper = rows[i]!;
+    const lower = rows[i + 1]!;
+    if (lower.cy - upper.cy > 0.1) continue;
+    const joined = squash([...upper.segments, ...lower.segments].map((s) => s.text).join(' '));
+    if (wanted.some((k) => joined.includes(k))) return lower.segments[0] ?? null;
+  }
   return null;
 }
 
@@ -364,14 +373,39 @@ function parseSongPairs(rows: Row[], headerY: number): { title: Segment; artist:
   return filtered.sort((a, b) => a.title.cy - b.title.cy);
 }
 
+/**
+ * Fallback for a labelled card whose rank digits were not recognised at all
+ * (large standalone numerals are the characters OCR misses most often): take
+ * the lines under the heading that share a left edge and a text size, in order.
+ */
+function columnList(lines: RankedLine[]): RankedLine[] {
+  const candidates = lines.filter((l) => plausibleEntry(l) && hasLetters(l.text));
+  let best: RankedLine[] = [];
+  for (const seed of candidates) {
+    const group = candidates.filter(
+      (l) => Math.abs(l.x0 - seed.x0) < 0.02 && l.height > seed.height * 0.6 && l.height < seed.height * 1.6,
+    );
+    if (group.length > best.length) best = group;
+  }
+  if (best.length < 3) return [];
+  best = [...best].sort((a, b) => a.cy - b.cy);
+  // Stop at a gap much larger than the usual line spacing (a footer or another block).
+  const gaps = best.slice(1).map((l, i) => l.cy - best[i]!.cy);
+  const usual = median(gaps);
+  const end = gaps.findIndex((g) => g > usual * 2.2);
+  const kept = end === -1 ? best : best.slice(0, end + 1);
+  if (kept.length < 3) return [];
+  return kept.slice(0, 20).map((line, index) => ({ ...line, rank: index + 1 }));
+}
+
 function listBelow(rows: Row[], headerY: number): RankedLine[] {
-  return extractList(
-    rows
-      .filter((r) => r.cy > headerY + 0.005)
-      .flatMap((r) => r.segments)
-      .filter((s) => !isFooter(s.text))
-      .map(toLine),
-  );
+  const lines = rows
+    .filter((r) => r.cy > headerY + 0.005)
+    .flatMap((r) => r.segments)
+    .filter((s) => !isFooter(s.text))
+    .map(toLine);
+  const ranked = extractList(lines);
+  return ranked.length ? ranked : columnList(lines);
 }
 
 /** Parse one recognised screenshot. Never throws; unknown input yields kind "unknown". */
