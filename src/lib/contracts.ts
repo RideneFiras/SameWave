@@ -38,7 +38,8 @@ export const LIMITS = {
   requestExpiryDays: 7,
 } as const;
 
-export type SocialPlatform = 'instagram' | 'x' | 'tiktok' | 'snapchat' | 'discord' | 'lastfm' | 'other';
+export type SocialPlatform =
+  'instagram' | 'x' | 'tiktok' | 'snapchat' | 'discord' | 'lastfm' | 'other';
 export const SOCIAL_PLATFORMS: readonly SocialPlatform[] = [
   'instagram',
   'x',
@@ -299,7 +300,11 @@ export interface Backend {
 
   listMatches(): Promise<MatchView[]>;
   sendRequest(matchId: string, fields: ShareField[]): Promise<void>;
-  respondToRequest(requestId: string, action: 'accept' | 'decline', fields: ShareField[]): Promise<void>;
+  respondToRequest(
+    requestId: string,
+    action: 'accept' | 'decline',
+    fields: ShareField[],
+  ): Promise<void>;
   cancelRequest(requestId: string): Promise<void>;
   listConnections(): Promise<ConnectionView[]>;
   /** Replaces the set of fields I share with this connection; empty revokes all. */

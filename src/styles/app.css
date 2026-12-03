@@ -2065,3 +2065,68 @@ select.field__input {
   display: inline-block;
   margin-inline: 2px;
 }
+
+/* Ask a connection for a social */
+.asks {
+  display: grid;
+  gap: 10px;
+  margin-block: 20px;
+}
+.asks__incoming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--lavender);
+  color: #121212;
+}
+.asks__incoming p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.asks__incoming .btn--ghost {
+  color: #121212;
+  border-color: rgba(18, 18, 18, 0.4);
+}
+.asks__label {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.asks__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.asks__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-soft);
+  font-size: 0.9rem;
+}
+.asks__fine {
+  margin: 0;
+  color: var(--fg-soft);
+  font-size: 0.85rem;
+}
+.socials-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.socials-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}

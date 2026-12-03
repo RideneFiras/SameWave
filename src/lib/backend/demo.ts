@@ -117,7 +117,14 @@ function freshState(): DemoState {
 }
 
 /** Invented names only. Any resemblance to real artists is unintended. */
-const FILLER_ARTISTS = ['Hollow Coast', 'Juniper Static', 'Brass Meridian', 'Okonkwo Twins', 'Kaito Rain', 'Ferrum'];
+const FILLER_ARTISTS = [
+  'Hollow Coast',
+  'Juniper Static',
+  'Brass Meridian',
+  'Okonkwo Twins',
+  'Kaito Rain',
+  'Ferrum',
+];
 const FILLER_TRACKS: [string, string][] = [
   ['Paper Moons', 'Hollow Coast'],
   ['Copper Wire', 'Juniper Static'],
@@ -126,7 +133,14 @@ const FILLER_TRACKS: [string, string][] = [
   ['Neon Koi', 'Kaito Rain'],
 ];
 const DEMO_NICKNAMES = ['tapehiss', 'lowtide', 'nightbus', 'b-side', 'dialtone', 'afterglow'];
-const DEMO_HANDLES = ['tapehiss.fm', 'lowtide_', 'nightbus.north', 'bside.only', 'dialtone', 'afterglow'];
+const DEMO_HANDLES = [
+  'tapehiss.fm',
+  'lowtide_',
+  'nightbus.north',
+  'bside.only',
+  'dialtone',
+  'afterglow',
+];
 
 export type DemoArrival = 'close' | 'similar' | 'different';
 
@@ -148,7 +162,9 @@ export class DemoBackend implements Backend {
   private listeners = new Set<(session: Session | null) => void>();
   private changeListeners = new Set<() => void>();
 
-  constructor(private storage: Storage | null = typeof localStorage === 'undefined' ? null : localStorage) {
+  constructor(
+    private storage: Storage | null = typeof localStorage === 'undefined' ? null : localStorage,
+  ) {
     this.state = this.load();
   }
 
@@ -196,7 +212,13 @@ export class DemoBackend implements Backend {
   }
   private notify(kind: NotificationKind, matchId: string | null, dedupe: string) {
     if (this.state.notifications.some((n) => n.id === dedupe)) return;
-    this.state.notifications.unshift({ id: dedupe, kind, matchId, createdAt: this.iso(), readAt: null });
+    this.state.notifications.unshift({
+      id: dedupe,
+      kind,
+      matchId,
+      createdAt: this.iso(),
+      readAt: null,
+    });
   }
   private expireRequests() {
     for (const request of this.state.requests) {
@@ -212,7 +234,12 @@ export class DemoBackend implements Backend {
     const reserved = this.state.requests.filter(
       (r) => r.direction === 'outgoing' && r.status === 'pending',
     ).length;
-    return { limit: LIMITS.freeConnections, consumed: this.state.consumed, reserved, unlimited: false };
+    return {
+      limit: LIMITS.freeConnections,
+      consumed: this.state.consumed,
+      reserved,
+      unlimited: false,
+    };
   }
   private searchable(): boolean {
     return isSearchable(prepareProfile(this.state.music));
@@ -224,7 +251,8 @@ export class DemoBackend implements Backend {
   }
   private matchOrThrow(matchId: string): DemoMatch {
     const match = this.state.matches.find((m) => m.id === matchId);
-    if (!match || this.state.blocked.includes(match.listenerId)) throw new BackendError('not_available');
+    if (!match || this.state.blocked.includes(match.listenerId))
+      throw new BackendError('not_available');
     return match;
   }
   private socials(): Contact[] {
@@ -234,7 +262,8 @@ export class DemoBackend implements Backend {
     const have = new Set(this.socials().map((s) => s.platform));
     if (clean.includes('social') && have.size === 0) throw new BackendError('invalid_input');
     for (const f of clean)
-      if (f.startsWith('social:') && !have.has(f.slice(7) as SocialPlatform)) throw new BackendError('invalid_input');
+      if (f.startsWith('social:') && !have.has(f.slice(7) as SocialPlatform))
+        throw new BackendError('invalid_input');
   }
   private validateFields(fields: ShareField[]): ShareField[] {
     const clean = SHARE_FIELDS.filter((f) => fields.includes(f));
@@ -442,7 +471,12 @@ export class DemoBackend implements Backend {
           : null,
         connected,
       }))
-      .sort((a, b) => b.score - a.score || a.createdAt.localeCompare(b.createdAt) || a.matchId.localeCompare(b.matchId));
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.createdAt.localeCompare(b.createdAt) ||
+          a.matchId.localeCompare(b.matchId),
+      );
   }
 
   async sendRequest(matchId: string, fields: ShareField[]) {
@@ -514,11 +548,15 @@ export class DemoBackend implements Backend {
         if (!match || !listener || this.state.blocked.includes(listener.id)) return null;
         const theirs: RevealedInfo = {};
         if (grant.theirs.includes('nickname')) theirs.nickname = listener.nickname;
-        if (grant.theirs.includes('social') || grant.theirs.includes(`social:${listener.contact.platform}`)) {
+        if (
+          grant.theirs.includes('social') ||
+          grant.theirs.includes(`social:${listener.contact.platform}`)
+        ) {
           theirs.social = listener.contact;
           theirs.socials = [listener.contact];
         }
-        if (grant.theirs.includes('top_lists')) theirs.topLists = { ...listener.music, minutes: null };
+        if (grant.theirs.includes('top_lists'))
+          theirs.topLists = { ...listener.music, minutes: null };
         return {
           matchId,
           score: match.score,
@@ -590,7 +628,10 @@ export class DemoBackend implements Backend {
         createdAt,
         offeredFields,
       })),
-      sharing: Object.values(this.state.grants).map((g) => ({ fields: g.mine, since: g.connectedAt })),
+      sharing: Object.values(this.state.grants).map((g) => ({
+        fields: g.mine,
+        since: g.connectedAt,
+      })),
     };
   }
 
@@ -627,15 +668,23 @@ export class DemoBackend implements Backend {
     return {
       generatedAt: this.iso(),
       totals,
-      matchCoverage: { searchableProfiles: this.searchable() ? 1 : 0, withMatch: visible > 0 ? 1 : 0 },
+      matchCoverage: {
+        searchableProfiles: this.searchable() ? 1 : 0,
+        withMatch: visible > 0 ? 1 : 0,
+      },
       medianHoursToFirstMatch: null,
-      daily: events.filter((e) => totals[e] > 0).map((event) => ({ day: today, event, count: totals[event] })),
+      daily: events
+        .filter((e) => totals[e] > 0)
+        .map((event) => ({ day: today, event, count: totals[event] })),
     };
   }
 
   async trackVisit(visit: VisitInfo) {
     const key = `${visit.source}|${visit.campaign}|${visit.device}|${visit.region}`;
-    this.state.traffic = { ...(this.state.traffic ?? {}), [key]: ((this.state.traffic ?? {})[key] ?? 0) + 1 };
+    this.state.traffic = {
+      ...(this.state.traffic ?? {}),
+      [key]: ((this.state.traffic ?? {})[key] ?? 0) + 1,
+    };
     this.bump('visit');
     this.save();
   }
@@ -643,13 +692,18 @@ export class DemoBackend implements Backend {
   async adminOverview(days: number): Promise<AdminOverview> {
     const span = Math.min(Math.max(Math.round(days) || 30, 1), 365);
     const traffic = Object.entries(this.state.traffic ?? {});
-    const group = (pick: (parts: string[]) => string, filter: (parts: string[]) => boolean = () => true) => {
+    const group = (
+      pick: (parts: string[]) => string,
+      filter: (parts: string[]) => boolean = () => true,
+    ) => {
       const totals = new Map<string, number>();
       for (const [key, n] of traffic) {
         const parts = key.split('|');
         if (filter(parts)) totals.set(pick(parts), (totals.get(pick(parts)) ?? 0) + n);
       }
-      return [...totals].map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits);
+      return [...totals]
+        .map(([name, visits]) => ({ name, visits }))
+        .sort((a, b) => b.visits - a.visits);
     };
     const visits = traffic.reduce((sum, [, n]) => sum + n, 0);
     const signups = this.state.funnel.signup ?? 0;
@@ -658,7 +712,11 @@ export class DemoBackend implements Backend {
       const d = new Date(today);
       d.setUTCDate(d.getUTCDate() - (span - 1 - i));
       const last = i === span - 1;
-      return { day: d.toISOString().slice(0, 10), visits: last ? visits : 0, signups: last ? signups : 0 };
+      return {
+        day: d.toISOString().slice(0, 10),
+        visits: last ? visits : 0,
+        signups: last ? signups : 0,
+      };
     });
     const visible = this.state.matches.filter((m) => m.score >= THRESHOLDS.dashboard).length;
     return {
@@ -680,7 +738,10 @@ export class DemoBackend implements Backend {
       },
       daily,
       sources: group((p) => p[0]!).slice(0, 10),
-      campaigns: group((p) => `${p[0]} / ${p[1]}`, (p) => p[1] !== '').slice(0, 10),
+      campaigns: group(
+        (p) => `${p[0]} / ${p[1]}`,
+        (p) => p[1] !== '',
+      ).slice(0, 10),
       devices: group((p) => p[2]!),
       regions: group((p) => p[3]!).slice(0, 12),
     };
@@ -715,15 +776,23 @@ export class DemoBackend implements Backend {
       let music: MusicProfile;
       if (kind === 'close') {
         music = {
-          artists: [a[1], a[0], a[2], a[3], { name: filler(0) }].filter(Boolean) as MusicProfile['artists'],
-          tracks: [t[0], t[1], t[2], fillerTrack(0), t[4]].filter(Boolean) as MusicProfile['tracks'],
+          artists: [a[1], a[0], a[2], a[3], { name: filler(0) }].filter(
+            Boolean,
+          ) as MusicProfile['artists'],
+          tracks: [t[0], t[1], t[2], fillerTrack(0), t[4]].filter(
+            Boolean,
+          ) as MusicProfile['tracks'],
           genres: mine.genres.slice(0, 4),
           minutes: null,
         };
       } else if (kind === 'similar') {
         music = {
-          artists: [a[0], a[2], a[1], { name: filler(1) }, a[3]].filter(Boolean) as MusicProfile['artists'],
-          tracks: [t[0], t[2], fillerTrack(1), t[1], fillerTrack(2)].filter(Boolean) as MusicProfile['tracks'],
+          artists: [a[0], a[2], a[1], { name: filler(1) }, a[3]].filter(
+            Boolean,
+          ) as MusicProfile['artists'],
+          tracks: [t[0], t[2], fillerTrack(1), t[1], fillerTrack(2)].filter(
+            Boolean,
+          ) as MusicProfile['tracks'],
           genres: mine.genres.slice(0, 2),
           minutes: null,
         };

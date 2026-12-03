@@ -120,7 +120,12 @@ export function Settings() {
               error={nameError}
               hint="Shown only to listeners you connect with."
             />
-            <Button type="submit" variant="ghost" busy={busy} disabled={nickname.trim() === profile.nickname}>
+            <Button
+              type="submit"
+              variant="ghost"
+              busy={busy}
+              disabled={nickname.trim() === profile.nickname}
+            >
               Save nickname
             </Button>
           </form>
@@ -145,7 +150,12 @@ export function Settings() {
                     variant="quiet"
                     small
                     disabled={busy}
-                    onClick={() => void run(() => backend.removeSocial(c.platform), `${PLATFORM_LABEL[c.platform]} removed.`)}
+                    onClick={() =>
+                      void run(
+                        () => backend.removeSocial(c.platform),
+                        `${PLATFORM_LABEL[c.platform]} removed.`,
+                      )
+                    }
                   >
                     Remove
                   </Button>
@@ -189,13 +199,13 @@ export function Settings() {
             onChange={(v) => void run(() => backend.setDiscoverable(v))}
           />
           {EMAIL_FEATURES ? (
-          <Toggle
-            label="Email alerts"
-            description="One email for a strong match or a request. No marketing."
-            checked={profile.emailAlerts}
-            disabled={busy}
-            onChange={(v) => void run(() => backend.setEmailAlerts(v))}
-          />
+            <Toggle
+              label="Email alerts"
+              description="One email for a strong match or a request. No marketing."
+              checked={profile.emailAlerts}
+              disabled={busy}
+              onChange={(v) => void run(() => backend.setEmailAlerts(v))}
+            />
           ) : null}
           <PushPrompt compact />
           <QuotaLine entitlement={me.entitlement} />
@@ -222,7 +232,10 @@ export function Settings() {
             <Button variant="ghost" busy={busy} onClick={() => void exportData()}>
               Download my data
             </Button>
-            <Button variant="ghost" onClick={() => void backend.signOut().then(() => window.location.replace('/'))}>
+            <Button
+              variant="ghost"
+              onClick={() => void backend.signOut().then(() => window.location.replace('/'))}
+            >
               Sign out
             </Button>
             {me.isAdmin ? (
@@ -238,8 +251,8 @@ export function Settings() {
             Delete account
           </h2>
           <p>
-            Removes your profile, list, handle, matches, requests and everything you share with connections.
-            This is immediate and cannot be undone.
+            Removes your profile, list, handle, matches, requests and everything you share with
+            connections. This is immediate and cannot be undone.
           </p>
           <Button variant="danger" onClick={() => setDeleting(true)}>
             Delete my account
@@ -256,7 +269,12 @@ export function Settings() {
         }}
         actions={
           <>
-            <Button variant="danger" busy={busy} disabled={confirm.trim().toUpperCase() !== 'DELETE'} onClick={() => void remove()}>
+            <Button
+              variant="danger"
+              busy={busy}
+              disabled={confirm.trim().toUpperCase() !== 'DELETE'}
+              onClick={() => void remove()}
+            >
               Delete everything
             </Button>
             <Button variant="ghost" onClick={() => setDeleting(false)}>
@@ -265,7 +283,10 @@ export function Settings() {
           </>
         }
       >
-        <p>Your connections lose access to anything you shared. Used connections are not restored if you return.</p>
+        <p>
+          Your connections lose access to anything you shared. Used connections are not restored if
+          you return.
+        </p>
         <Field
           label="Type DELETE to confirm"
           value={confirm}

@@ -61,7 +61,11 @@ export function QuotaLine({ entitlement }: { entitlement: Entitlement }) {
           <i
             key={i}
             className={
-              i < entitlement.consumed ? 'is-used' : i < entitlement.consumed + entitlement.reserved ? 'is-held' : ''
+              i < entitlement.consumed
+                ? 'is-used'
+                : i < entitlement.consumed + entitlement.reserved
+                  ? 'is-held'
+                  : ''
             }
           />
         ))}
@@ -71,7 +75,10 @@ export function QuotaLine({ entitlement }: { entitlement: Entitlement }) {
           {left} of {entitlement.limit}
         </strong>{' '}
         free connections left
-        {entitlement.reserved > 0 ? ` (${entitlement.reserved} held by requests awaiting an answer)` : ''}.
+        {entitlement.reserved > 0
+          ? ` (${entitlement.reserved} held by requests awaiting an answer)`
+          : ''}
+        .
       </span>
     </p>
   );
@@ -88,7 +95,14 @@ interface SharingChooserProps {
 }
 
 /** Nickname is always part of a connection; the handle and full list are opt-in. */
-export function SharingChooser({ value, onChange, socials, onContactSaved, legend, disabled }: SharingChooserProps) {
+export function SharingChooser({
+  value,
+  onChange,
+  socials,
+  onContactSaved,
+  legend,
+  disabled,
+}: SharingChooserProps) {
   const [editing, setEditing] = useState(false);
   const legacyAll = value.includes('social');
   const isOn = (p: SocialPlatform) => legacyAll || value.includes(socialField(p));
@@ -99,7 +113,9 @@ export function SharingChooser({ value, onChange, socials, onContactSaved, legen
     const base = legacyAll
       ? [...value.filter((f) => f !== 'social'), ...socials.map((s) => socialField(s.platform))]
       : value;
-    onChange(on ? [...new Set([...base, socialField(p)])] : base.filter((f) => f !== socialField(p)));
+    onChange(
+      on ? [...new Set([...base, socialField(p)])] : base.filter((f) => f !== socialField(p)),
+    );
   };
   return (
     <fieldset className="sharing">
@@ -242,13 +258,21 @@ export function ContactForm({ contact, taken = [], onDone, onCancel }: ContactFo
 }
 
 /** Demo-only switchboard for playing the other side of the story. */
-export function DemoPanel({ title = 'Demo controls', children }: { title?: string; children: ReactNode }) {
+export function DemoPanel({
+  title = 'Demo controls',
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
   const { backend } = useApp();
   if (!(backend instanceof DemoBackend)) return null;
   return (
     <aside className="demo-panel" aria-label={title}>
       <p className="demo-panel__title">{title}</p>
-      <p className="demo-panel__note">Stand in for other listeners. Nothing here exists outside this browser.</p>
+      <p className="demo-panel__note">
+        Stand in for other listeners. Nothing here exists outside this browser.
+      </p>
       <div className="demo-panel__actions">{children}</div>
     </aside>
   );
