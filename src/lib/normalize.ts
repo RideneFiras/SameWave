@@ -60,8 +60,18 @@ export const TRACK_KEY_SEPARATOR = '␟';
  * so that spacing differences (screenshot text recognition often reads
  * 'Lil Peep' as 'LilPeep') do not hide a shared artist or song.
  */
+/** Punctuation that never decides identity: commas, brackets, "!", apostrophes, dashes, "=" (OCR for "-"). */
+const KEY_PUNCTUATION = /[.,!?'"()[\]{}:;_/*#@%^~`|<>=\-…·]/g;
+
+/**
+ * Comparison key: spaces and punctuation removed, so "Good Luck, Babe!" = "good luck babe" and
+ * "LilPeep" = "Lil Peep". A trailing "..." from a title cut off on a Wrapped card is dropped.
+ * Names made only of symbols (a band called "!!!") keep their symbols.
+ */
 export function compareKey(value: string): string {
-  return normalizeText(value).replace(/ /g, '');
+  const spaced = normalizeText(value).replace(/ /g, '');
+  const stripped = spaced.replace(/(?:\.\.\.|…)+$/, '').replace(KEY_PUNCTUATION, '');
+  return stripped || spaced;
 }
 
 export function artistKey(name: string): string {

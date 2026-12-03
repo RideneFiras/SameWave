@@ -386,7 +386,7 @@ export class DemoBackend implements Backend {
         return { m, request, connected };
       })
       .filter(({ m, request, connected }) =>
-        connected || request ? true : !paused && m.score >= THRESHOLDS.dashboard,
+        connected || request ? true : !paused && m.score >= THRESHOLDS.suggest,
       )
       .map(({ m, request, connected }) => ({
         matchId: m.id,

@@ -59,6 +59,42 @@
     {
       "input": "",
       "expected": ""
+    },
+    {
+      "input": "Good Luck, Babe!",
+      "expected": "good luck, babe!"
+    },
+    {
+      "input": "good luck babe",
+      "expected": "good luck babe"
+    },
+    {
+      "input": "TOMORROW X TOG...",
+      "expected": "tomorrow x tog..."
+    },
+    {
+      "input": "Enjoy the Sile…",
+      "expected": "enjoy the sile..."
+    },
+    {
+      "input": "C=Pop",
+      "expected": "c=pop"
+    },
+    {
+      "input": "C-Pop",
+      "expected": "c-pop"
+    },
+    {
+      "input": "Kill him (he’s a socialist)",
+      "expected": "kill him (he's a socialist)"
+    },
+    {
+      "input": "Poor man’s poison",
+      "expected": "poor man's poison"
+    },
+    {
+      "input": "Money Game pt.2",
+      "expected": "money game pt.2"
     }
   ],
   "compareKey": [
@@ -72,7 +108,7 @@
     },
     {
       "input": "AC/DC",
-      "expected": "ac/dc"
+      "expected": "acdc"
     },
     {
       "input": "Sigur Rós",
@@ -84,19 +120,19 @@
     },
     {
       "input": "Guns N’ Roses",
-      "expected": "gunsn'roses"
+      "expected": "gunsnroses"
     },
     {
       "input": "“Weird Al” Yankovic",
-      "expected": "\"weirdal\"yankovic"
+      "expected": "weirdalyankovic"
     },
     {
       "input": "Jay‐Z",
-      "expected": "jay-z"
+      "expected": "jayz"
     },
     {
       "input": "JAY—Z",
-      "expected": "jay-z"
+      "expected": "jayz"
     },
     {
       "input": "ＦＵＬＬ ｗｉｄｔｈ",
@@ -121,6 +157,42 @@
     {
       "input": "",
       "expected": ""
+    },
+    {
+      "input": "Good Luck, Babe!",
+      "expected": "goodluckbabe"
+    },
+    {
+      "input": "good luck babe",
+      "expected": "goodluckbabe"
+    },
+    {
+      "input": "TOMORROW X TOG...",
+      "expected": "tomorrowxtog"
+    },
+    {
+      "input": "Enjoy the Sile…",
+      "expected": "enjoythesile"
+    },
+    {
+      "input": "C=Pop",
+      "expected": "cpop"
+    },
+    {
+      "input": "C-Pop",
+      "expected": "cpop"
+    },
+    {
+      "input": "Kill him (he’s a socialist)",
+      "expected": "killhimhesasocialist"
+    },
+    {
+      "input": "Poor man’s poison",
+      "expected": "poormanspoison"
+    },
+    {
+      "input": "Money Game pt.2",
+      "expected": "moneygamept2"
     }
   ],
   "stripFeaturing": [
@@ -203,6 +275,16 @@
       "title": "Déjà Vu",
       "artist": "Beyoncé, JAY‐Z",
       "expected": "dejavu␟beyonce"
+    },
+    {
+      "title": "Good Luck, Babe!",
+      "artist": "Chappell Roan",
+      "expected": "goodluckbabe␟chappellroan"
+    },
+    {
+      "title": "walk away as the door sla...",
+      "artist": "Lil Peep, Lil Tracy",
+      "expected": "walkawayasthedoorsla␟lilpeep"
     }
   ]
 }

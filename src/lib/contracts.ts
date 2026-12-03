@@ -29,7 +29,7 @@ export const LIMITS = {
   maxTracks: 20,
   maxGenres: 10,
   minCoreItems: 5,
-  minSharedCore: 3,
+  minSharedCore: 1,
   nicknameMin: 2,
   nicknameMax: 24,
   nameMax: 120,
@@ -198,6 +198,9 @@ export interface AdminOverview {
     requests: number;
     connections: number;
     openReports: number;
+    notificationsOn?: number;
+    notificationDevices?: number;
+    pushesSent?: number;
   };
   daily: { day: string; visits: number; signups: number }[];
   sources: NamedCount[];

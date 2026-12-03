@@ -13,7 +13,8 @@ export const WEIGHTS = { artists: 0.45, tracks: 0.4, genres: 0.15 } as const;
 export const SINGLE_CORE_CAP = 80;
 /** A core category is compared only when both listeners list at least this many. */
 export const MIN_COMPARABLE_CORE = 3;
-export const THRESHOLDS = { dashboard: 25, alert: 40 } as const;
+/** suggest: shown as a small overlap; dashboard: a real match; alert: notify. */
+export const THRESHOLDS = { suggest: 5, dashboard: 25, alert: 40 } as const;
 
 export interface KeyedItem {
   key: string;
@@ -136,6 +137,8 @@ export function computeMatch(mine: PreparedProfile, theirs: PreparedProfile): Ma
 
   const coreComparable = (artists.similarity !== null ? 1 : 0) + (tracks.similarity !== null ? 1 : 0);
   if (coreComparable === 0) return null;
+  // Broad on purpose, but never random: at least one shared artist or song is required.
+  // Genres add to the score; weak overlaps simply score low and are labelled as such.
   if (artists.shared.length + tracks.shared.length < LIMITS.minSharedCore) return null;
 
   let weighted = 0;

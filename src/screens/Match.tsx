@@ -5,7 +5,7 @@ import { MatchReveal } from '../components/MatchReveal';
 import { TwoSignals } from '../components/Signals';
 import { Button, Dialog, ErrorState, Kicker, LinkButton, Loading, Notice } from '../components/ui';
 import type { ConnectionView, MatchView, ReportReason, ShareField } from '../lib/contracts';
-import { WEIGHTS } from '../lib/matching';
+import { THRESHOLDS, WEIGHTS } from '../lib/matching';
 import { errorCode, errorMessage, useApp, useLoad } from '../state/AppContext';
 import {
   ActionError,
@@ -236,7 +236,10 @@ export function Match() {
           <p className="match__back">
             <Link to="/waiting">← All signals</Link>
           </p>
-          <Kicker>{match.connected ? 'Connected listener' : 'Anonymous listener'}</Kicker>
+          <Kicker>
+            {match.connected ? 'Connected listener' : 'Anonymous listener'}
+            {match.score < THRESHOLDS.dashboard ? ' · a small overlap' : ''}
+          </Kicker>
           <h1 className="match__score">
             <span className="match__num">{match.score}</span>
             <span className="match__unit">

@@ -6,23 +6,37 @@ const KEY = 'samewave.visit';
 
 function device(): VisitInfo['device'] {
   const ua = navigator.userAgent;
-  if (/ipad|tablet|(android(?!.*mobile))/i.test(ua)) return 'tablet';
-  if (/mobi|iphone|android/i.test(ua)) return 'phone';
+  const shortSide = Math.min(window.screen?.width ?? 0, window.screen?.height ?? 0);
+  if (/ipad|tablet/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'tablet';
+  // Some in-app browsers on Android omit "Mobile"; screen size decides.
+  if (/android/i.test(ua)) return shortSide >= 600 ? 'tablet' : 'phone';
+  if (/mobi|iphone|ipod/i.test(ua)) return 'phone';
   return 'desktop';
 }
 
+/** One name per network, whatever form the referrer or tag takes. */
+const ALIASES: Record<string, string> = {
+  t: 'x', 'twitter': 'x', 'x': 'x',
+  ig: 'instagram', instagram: 'instagram',
+  fb: 'facebook', facebook: 'facebook', messenger: 'facebook',
+  tiktok: 'tiktok', tt: 'tiktok',
+  reddit: 'reddit', redd: 'reddit',
+  wa: 'whatsapp', whatsapp: 'whatsapp',
+  google: 'google', bing: 'bing', duckduckgo: 'duckduckgo',
+  youtube: 'youtube', youtu: 'youtube',
+  threads: 'threads', bsky: 'bluesky', snapchat: 'snapchat',
+};
+const canonical = (name: string) => ALIASES[name.toLowerCase()] ?? name.toLowerCase();
+
 function source(params: URLSearchParams): string {
   const utm = params.get('utm_source');
-  if (utm) return utm;
+  if (utm) return canonical(utm);
   try {
     const ref = document.referrer ? new URL(document.referrer).hostname : '';
     if (!ref || ref === window.location.hostname) return 'direct';
-    return (
-      ref
-        .replace(/^(www|m|l|lm|out)\./, '')
-        .split('.')
-        .slice(-2, -1)[0] || 'other'
-    );
+    if (ref === 't.co') return 'x';
+    const label = ref.replace(/^(www|m|l|lm|out|web|mobile)\./, '').split('.').slice(-2, -1)[0] || 'other';
+    return canonical(label);
   } catch {
     return 'other';
   }

@@ -271,6 +271,11 @@ function OverviewBody({ data }: { data: AdminOverview }) {
       note: `${pct(t.connections, t.requests)} of ${fmt(t.requests)} requests`,
     },
     { label: 'Shares', value: fmt(t.shares), note: `${fmt(t.accounts)} accounts in total` },
+    {
+      label: 'Notifications on',
+      value: fmt(t.notificationsOn ?? 0),
+      note: `${pct(t.notificationsOn ?? 0, t.profiles)} of listeners · ${fmt(t.pushesSent ?? 0)} sent this period`,
+    },
   ];
   return (
     <>

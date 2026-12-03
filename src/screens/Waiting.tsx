@@ -24,6 +24,7 @@ function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'd
   if (r?.status === 'declined' && r.direction === 'outgoing')
     return { text: 'Not this time', tone: 'calm' };
   if (r?.status === 'expired') return { text: 'Request expired', tone: 'calm' };
+  if (match.score < THRESHOLDS.dashboard) return { text: 'Small overlap', tone: 'calm' };
   return { text: 'New signal', tone: 'hot' };
 }
 
@@ -79,10 +80,13 @@ export function Waiting() {
   const HEAD = {
     short: 'Your list is too short to search.',
     paused: 'Your search is paused.',
-    found:
-      list.length === 1
+    found: list.some((m) => m.score >= THRESHOLDS.dashboard)
+      ? list.length === 1
         ? 'One listener is on your wavelength.'
-        : `${list.length} listeners are on your wavelength.`,
+        : `${list.length} listeners are on your wavelength.`
+      : list.length === 1
+        ? 'Your closest listener so far.'
+        : `Your ${list.length} closest listeners so far.`,
     searching: 'Your search is active.',
   }[state];
 
