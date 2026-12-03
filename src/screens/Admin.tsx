@@ -1,24 +1,185 @@
+import { useState } from 'react';
 import { Shell } from '../components/Shell';
-import { ErrorState, Loading, PageHead } from '../components/ui';
-import type { FunnelEvent } from '../lib/contracts';
+import { Button, ErrorState, Loading, PageHead } from '../components/ui';
+import type { AdminOverview, AdminReport, FunnelEvent, NamedCount } from '../lib/contracts';
 import { useApp, useLoad } from '../state/AppContext';
+import '../styles/admin.css';
+
+const RANGES = [7, 30, 90] as const;
 
 const STAGES: [FunnelEvent, string][] = [
-  ['visit', 'Landing visits'],
+  ['visit', 'Visits'],
   ['signup', 'Sign-ups'],
   ['profile_completed', 'Profiles completed'],
-  ['waiting', 'Reached waiting room'],
+  ['waiting', 'Reached the waiting room'],
   ['match_created', 'Matches created'],
   ['request_sent', 'Requests sent'],
   ['request_accepted', 'Requests accepted'],
-  ['share', 'Card shares'],
+  ['share', 'Shares'],
   ['quota_reached', 'Hit the free limit'],
 ];
 
-/** Aggregate counts only. No user-level rows are ever sent to the browser. */
+const REASONS: Record<AdminReport['reason'], string> = {
+  harassment: 'Harassment',
+  spam: 'Spam',
+  impersonation: 'Impersonation',
+  underage: 'Under 18',
+  other: 'Other',
+};
+
+const fmt = (n: number) => n.toLocaleString();
+const pct = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '—');
+
+function change(now: number, before: number) {
+  if (!before) return now ? 'New this period' : 'No visits yet';
+  const delta = Math.round(((now - before) / before) * 100);
+  return `${delta >= 0 ? '+' : ''}${delta}% on the previous period`;
+}
+
+function Bars({ title, rows, total }: { title: string; rows: NamedCount[]; total: number }) {
+  return (
+    <section className="adm-panel" aria-label={title}>
+      <h2 className="adm-panel__title">{title}</h2>
+      {rows.length ? (
+        <ul className="adm-bars">
+          {rows.map((r) => (
+            <li key={r.name}>
+              <span className="adm-bars__name">{r.name}</span>
+              <span className="adm-bars__n">
+                {fmt(r.visits)} <small>{pct(r.visits, total)}</small>
+              </span>
+              <span className="adm-bars__track" aria-hidden="true">
+                <i style={{ width: `${total ? (r.visits / total) * 100 : 0}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="adm-empty">Nothing yet.</p>
+      )}
+    </section>
+  );
+}
+
+function Chart({ daily }: { daily: AdminOverview['daily'] }) {
+  const max = Math.max(1, ...daily.map((d) => d.visits));
+  const first = daily[0]?.day;
+  const last = daily[daily.length - 1]?.day;
+  return (
+    <section className="adm-panel adm-panel--chart" aria-label="Visits and sign-ups per day">
+      <div className="adm-panel__head">
+        <h2 className="adm-panel__title">Visits and sign-ups per day</h2>
+        <span className="adm-legend">
+          <i className="is-visits" /> Visits <i className="is-signups" /> Sign-ups
+        </span>
+      </div>
+      <div className="adm-chart">
+        <span className="adm-chart__max">{fmt(max)}</span>
+        <div className="adm-chart__plot">
+          {daily.map((d) => (
+            <div
+              key={d.day}
+              className="adm-chart__day"
+              title={`${d.day}: ${d.visits} visits, ${d.signups} sign-ups`}
+            >
+              <i className="is-visits" style={{ height: `${(d.visits / max) * 100}%` }} />
+              <i
+                className="is-signups"
+                style={{ height: `${(Math.min(d.signups, d.visits || d.signups) / max) * 100}%` }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="adm-chart__axis">
+        <span>{first}</span>
+        <span>{last}</span>
+      </div>
+    </section>
+  );
+}
+
+function Reports() {
+  const reports = useLoad((b) => b.adminReports());
+  const { backend } = useApp();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function resolve(id: string, action: 'dismiss' | 'pause') {
+    setBusy(id);
+    setError(null);
+    try {
+      await backend.adminResolveReport(id, action);
+      if (reports.status === 'ready') reports.reload();
+    } catch {
+      setError('That did not work. Reload and try again.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section className="adm-panel" aria-labelledby="adm-reports">
+      <h2 id="adm-reports" className="adm-panel__title">
+        Open reports
+      </h2>
+      {reports.status === 'loading' ? <Loading /> : null}
+      {reports.status === 'error' ? <ErrorState code={reports.code} retry={reports.retry} /> : null}
+      {error ? (
+        <p className="adm-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {reports.status === 'ready' && reports.data.length === 0 ? (
+        <p className="adm-empty">No open reports.</p>
+      ) : null}
+      {reports.status === 'ready' && reports.data.length ? (
+        <ul className="adm-reports">
+          {reports.data.map((r) => (
+            <li key={r.id}>
+              <div className="adm-reports__meta">
+                <strong>{REASONS[r.reason]}</strong>
+                <span>{new Date(r.createdAt).toLocaleString()}</span>
+                <span>
+                  {r.reportedGone
+                    ? 'Account already deleted'
+                    : `Listener ${r.reportedRef} · ${r.reportsAgainst} report${r.reportsAgainst === 1 ? '' : 's'} in total`}
+                </span>
+              </div>
+              {r.details ? <p className="adm-reports__details">{r.details}</p> : null}
+              <div className="adm-reports__actions">
+                <Button
+                  small
+                  variant="ghost"
+                  busy={busy === r.id}
+                  onClick={() => void resolve(r.id, 'dismiss')}
+                >
+                  Close, no action
+                </Button>
+                {r.reportedGone ? null : (
+                  <Button small busy={busy === r.id} onClick={() => void resolve(r.id, 'pause')}>
+                    Hide listener from matching
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="adm-note">
+        Hiding switches the listener's discovery off and closes the report. Deleting an account is
+        done by hand (OPERATIONS.md).
+      </p>
+    </section>
+  );
+}
+
+/** Founder dashboard. Aggregates only: no individual listener's identity ever reaches the browser. */
 export default function Admin() {
   const { me } = useApp();
-  const report = useLoad((b) => b.adminFunnel());
+  const [days, setDays] = useState<(typeof RANGES)[number]>(30);
+  const overview = useLoad((b) => b.adminOverview(days), [days]);
+  const funnel = useLoad((b) => b.adminFunnel());
 
   if (!me?.isAdmin) {
     return (
@@ -27,114 +188,115 @@ export default function Admin() {
       </Shell>
     );
   }
-  if (report.status === 'loading') {
-    return (
-      <Shell narrow>
-        <Loading />
-      </Shell>
-    );
-  }
-  if (report.status === 'error') {
-    return (
-      <Shell narrow>
-        <ErrorState code={report.code} retry={report.retry} />
-      </Shell>
-    );
-  }
-
-  const { totals, matchCoverage, medianHoursToFirstMatch, daily, generatedAt } = report.data;
-  const max = Math.max(1, ...STAGES.map(([key]) => totals[key] ?? 0));
-  const coverage = matchCoverage.searchableProfiles
-    ? Math.round((matchCoverage.withMatch / matchCoverage.searchableProfiles) * 100)
-    : null;
-  const days = [...new Set(daily.map((d) => d.day))].sort().reverse().slice(0, 14);
 
   return (
     <Shell>
-      <div className="column column--wide">
-        <PageHead
-          kicker="Founder only"
-          title="Funnel."
-          lede={`Aggregate first-party counts. No individual listener appears here. Generated ${new Date(generatedAt).toLocaleString()}.`}
-        />
-        <dl className="kpis">
-          <div>
-            <dt>Match coverage</dt>
-            <dd>{coverage === null ? '—' : `${coverage}%`}</dd>
-            <p>
-              {matchCoverage.withMatch} of {matchCoverage.searchableProfiles} searchable profiles have a match
-            </p>
-          </div>
-          <div>
-            <dt>Median wait for first match</dt>
-            <dd>{medianHoursToFirstMatch === null ? '—' : `${medianHoursToFirstMatch.toFixed(1)} h`}</dd>
-            <p>Among profiles that have one</p>
-          </div>
-          <div>
-            <dt>Acceptance</dt>
-            <dd>
-              {totals.request_sent ? `${Math.round((totals.request_accepted / totals.request_sent) * 100)}%` : '—'}
-            </dd>
-            <p>Requests accepted out of sent</p>
-          </div>
-        </dl>
-
-        <table className="table">
-          <caption className="h3">All time</caption>
-          <thead>
-            <tr>
-              <th scope="col">Stage</th>
-              <th scope="col" className="num">
-                Count
-              </th>
-              <th scope="col" aria-hidden="true" />
-            </tr>
-          </thead>
-          <tbody>
-            {STAGES.map(([key, label]) => (
-              <tr key={key}>
-                <th scope="row">{label}</th>
-                <td className="num">{totals[key] ?? 0}</td>
-                <td aria-hidden="true">
-                  <span className="meter">
-                    <i style={{ width: `${((totals[key] ?? 0) / max) * 100}%` }} />
-                  </span>
-                </td>
-              </tr>
+      <div className="column column--wide adm">
+        <div className="adm-top">
+          <PageHead
+            kicker="Founder only"
+            title="Dashboard"
+            lede="People only: crawlers, link previews and automated browsers are not counted. No individual listener appears here."
+          />
+          <div className="adm-range" role="group" aria-label="Period">
+            {RANGES.map((r) => (
+              <button key={r} type="button" aria-pressed={days === r} onClick={() => setDays(r)}>
+                {r} days
+              </button>
             ))}
-          </tbody>
-        </table>
-
-        {days.length ? (
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Daily counts">
-            <table className="table table--dense">
-              <caption className="h3">Last {days.length} days</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Day</th>
-                  {STAGES.map(([key, label]) => (
-                    <th key={key} scope="col" className="num">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {days.map((day) => (
-                  <tr key={day}>
-                    <th scope="row">{day}</th>
-                    {STAGES.map(([key]) => (
-                      <td key={key} className="num">
-                        {daily.find((d) => d.day === day && d.event === key)?.count ?? 0}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
+        </div>
+
+        {overview.status === 'loading' ? <Loading /> : null}
+        {overview.status === 'error' ? (
+          <ErrorState code={overview.code} retry={overview.retry} />
         ) : null}
+        {overview.status === 'ready' ? <OverviewBody data={overview.data} /> : null}
+
+        {funnel.status === 'ready' ? (
+          <section className="adm-panel" aria-labelledby="adm-funnel">
+            <h2 id="adm-funnel" className="adm-panel__title">
+              From visit to connection, all time
+            </h2>
+            <ul className="adm-bars">
+              {STAGES.map(([key, label], i) => {
+                const n = funnel.data.totals[key] ?? 0;
+                const prev =
+                  i > 0 && key !== 'share' && key !== 'quota_reached'
+                    ? (funnel.data.totals[STAGES[i - 1]![0]] ?? 0)
+                    : 0;
+                const top = Math.max(1, funnel.data.totals.visit ?? 0);
+                return (
+                  <li key={key}>
+                    <span className="adm-bars__name">{label}</span>
+                    <span className="adm-bars__n">
+                      {fmt(n)} {prev ? <small>{pct(n, prev)} of previous step</small> : null}
+                    </span>
+                    <span className="adm-bars__track" aria-hidden="true">
+                      <i style={{ width: `${Math.min(100, (n / top) * 100)}%` }} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="adm-note">
+              Median wait for a first match:{' '}
+              {funnel.data.medianHoursToFirstMatch === null
+                ? 'not enough data yet'
+                : `${funnel.data.medianHoursToFirstMatch.toFixed(1)} hours`}
+              . Generated {new Date(funnel.data.generatedAt).toLocaleString()}.
+            </p>
+          </section>
+        ) : null}
+
+        <Reports />
       </div>
     </Shell>
+  );
+}
+
+function OverviewBody({ data }: { data: AdminOverview }) {
+  const t = data.totals;
+  const stats = [
+    { label: 'Visits', value: fmt(t.visits), note: change(t.visits, t.visitsPrevious) },
+    { label: 'Sign-ups', value: fmt(t.signups), note: `${pct(t.signups, t.visits)} of visits` },
+    {
+      label: 'Listeners with a match',
+      value: pct(t.withMatch, t.searchable),
+      note: `${fmt(t.withMatch)} of ${fmt(t.searchable)} searching`,
+    },
+    {
+      label: 'Connections',
+      value: fmt(t.connections),
+      note: `${pct(t.connections, t.requests)} of ${fmt(t.requests)} requests`,
+    },
+    { label: 'Shares', value: fmt(t.shares), note: `${fmt(t.accounts)} accounts in total` },
+  ];
+  return (
+    <>
+      <dl className="adm-stats">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+            <p>{s.note}</p>
+          </div>
+        ))}
+        <div className={t.openReports ? 'is-alert' : ''}>
+          <dt>Open reports</dt>
+          <dd>{fmt(t.openReports)}</dd>
+          <p>{t.openReports ? 'Need a look' : 'All clear'}</p>
+        </div>
+      </dl>
+      <div className="adm-grid">
+        <Chart daily={data.daily} />
+        <Bars title="Where people come from" rows={data.sources} total={t.visits} />
+      </div>
+      <div className="adm-grid adm-grid--three">
+        <Bars title="Campaigns and shared links" rows={data.campaigns} total={t.visits} />
+        <Bars title="Regions (time zone)" rows={data.regions} total={t.visits} />
+        <Bars title="Devices" rows={data.devices} total={t.visits} />
+      </div>
+    </>
   );
 }

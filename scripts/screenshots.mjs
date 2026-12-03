@@ -140,7 +140,7 @@ for (const [label, viewport] of SIZES) {
   await shot('15-settings', true);
 
   await page.goto(`${base}/admin`);
-  await page.getByRole('heading', { name: 'Funnel.' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
   await shot('16-admin', true);
 
   await page.goto(`${base}/privacy`);

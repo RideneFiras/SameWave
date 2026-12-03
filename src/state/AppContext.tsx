@@ -158,12 +158,13 @@ export type LoadState<T> =
   | { status: 'ready'; data: T; reload: () => void };
 
 /** Loads data on mount and whenever app data changes. */
-export function useLoad<T>(loader: (backend: Backend) => Promise<T>): LoadState<T> {
+export function useLoad<T>(loader: (backend: Backend) => Promise<T>, deps: readonly unknown[] = []): LoadState<T> {
   const { backend, version } = useApp();
   const [state, setState] = useState<{ data?: T; code?: ErrorCode; loaded: boolean }>({ loaded: false });
   const [attempt, setAttempt] = useState(0);
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
+  const key = JSON.stringify(deps);
 
   useEffect(() => {
     let active = true;
@@ -174,7 +175,7 @@ export function useLoad<T>(loader: (backend: Backend) => Promise<T>): LoadState<
     return () => {
       active = false;
     };
-  }, [backend, version, attempt]);
+  }, [backend, version, attempt, key]);
 
   const retry = useCallback(() => {
     setState({ loaded: false });

@@ -4,6 +4,7 @@ import { Shell } from '../components/Shell';
 import { TwoSignals } from '../components/Signals';
 import { Kicker, LinkButton } from '../components/ui';
 import { useApp } from '../state/AppContext';
+import { recordVisit } from '../lib/visit';
 
 const STEPS = [
   [
@@ -24,10 +25,8 @@ export function Landing() {
   const { backend, session, me } = useApp();
 
   useEffect(() => {
-    // One aggregate visit count per browser session. No identifier is stored.
-    if (sessionStorage.getItem('samewave.visit')) return;
-    sessionStorage.setItem('samewave.visit', '1');
-    void backend.trackEvent('visit').catch(() => undefined);
+    // One aggregate, bot-filtered visit per browser session. No identifier is stored.
+    recordVisit(backend);
   }, [backend]);
 
   if (session && me?.profile) return <Navigate to="/waiting" replace />;
