@@ -644,6 +644,11 @@ export class DemoBackend implements Backend {
     return [];
   }
 
+  async savePushSubscription() {
+    // Demo: nothing is sent; the browser subscription stays local.
+  }
+  async deletePushSubscription() {}
+
   async adminResolveReport() {
     throw new BackendError('not_available');
   }

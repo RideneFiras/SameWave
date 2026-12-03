@@ -132,7 +132,7 @@ test('account can be exported and deleted', async ({ page }) => {
 
 test('share card renders and offers a text fallback with a tagged link', async ({ page }) => {
   await demoOnboard(page);
-  await page.getByRole('link', { name: 'Share your card', exact: true }).click();
+  await page.getByRole('link', { name: 'Share "looking for my music twin"', exact: true }).click();
   const preview = page.getByTestId('listener-card-preview');
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAccessibleName(/looking for my music twin/);

@@ -213,6 +213,12 @@ export class SupabaseBackend implements Backend {
   adminReports() {
     return this.rpc<AdminReport[]>('admin_reports');
   }
+  async savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string }) {
+    await this.rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth });
+  }
+  async deletePushSubscription(endpoint: string) {
+    await this.rpc('delete_push_subscription', { p_endpoint: endpoint });
+  }
   async adminResolveReport(id: string, action: 'dismiss' | 'pause') {
     await this.rpc('admin_resolve_report', { p_id: id, p_action: action });
   }

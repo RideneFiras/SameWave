@@ -8,6 +8,7 @@ import { THRESHOLDS } from '../lib/matching';
 import { errorMessage, useApp, useLoad } from '../state/AppContext';
 import { DemoPanel, QuotaLine, daysUntil, useDemoControls } from './shared';
 import { EMAIL_FEATURES } from '../lib/features';
+import { PushPrompt } from '../components/PushPrompt';
 
 function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'done' } {
   if (match.connected) return { text: 'Connected', tone: 'done' };
@@ -128,15 +129,17 @@ export function Waiting() {
               ) : (
                 <>
                   <p className="room__lede">
-                    Nobody close enough has joined yet. That is normal this early. Each new listener is checked
-                    against your list, and a match shows up here when one scores {THRESHOLDS.dashboard} or more.
+                    No match yet. Every new listener is compared with your list, and the more people join, the
+                    better your chances. Your music twin might be one share away.
                   </p>
                   <p className="room__sub">
-                    You can close this page. Nothing is lost, and there is nothing to refresh.
+                    Share your card so friends and people with your taste find Samewave. You can close this page;
+                    your search keeps running.
                     {EMAIL_FEATURES && profile.emailAlerts ? ' We will email you about a strong match.' : ''}
                   </p>
+                  <PushPrompt />
                   <div className="actions">
-                    <LinkButton to="/card">Share your card</LinkButton>
+                    <LinkButton to="/card">Share "looking for my music twin"</LinkButton>
                     <LinkButton to="/profile" variant="ghost">
                       Edit your list
                     </LinkButton>

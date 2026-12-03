@@ -116,6 +116,11 @@ export function Privacy() {
         <li>Supabase: database and sign-in. Your data is stored in Ireland (EU).</li>
         <li>Cloudflare: delivers the website and protects it from abuse.</li>
         <li>Google: only if you choose to sign in with Google.</li>
+        <li>
+          Your browser's push service (for example Google, Apple or Mozilla): only if you turn on match
+          notifications. It receives an encrypted message with no personal details; we keep the device address it
+          gives us until you turn notifications off or delete your account.
+        </li>
         {EMAIL_FEATURES ? <li>Resend: sends sign-in codes and the alerts you opt into.</li> : null}
       </ul>
       <p>

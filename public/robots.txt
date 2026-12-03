@@ -1,3 +1,10 @@
 User-agent: *
 Allow: /$
+Allow: /og.png
+Allow: /icon-192.png
+Allow: /icon-512.png
+Allow: /apple-touch-icon.png
+Allow: /favicon.svg
+Allow: /privacy
+Allow: /terms
 Disallow: /

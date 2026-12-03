@@ -293,4 +293,6 @@ export interface Backend {
   adminOverview(days: number): Promise<AdminOverview>;
   adminReports(): Promise<AdminReport[]>;
   adminResolveReport(id: string, action: 'dismiss' | 'pause'): Promise<void>;
+  savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void>;
+  deletePushSubscription(endpoint: string): Promise<void>;
 }

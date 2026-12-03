@@ -7,6 +7,7 @@ import { errorMessage, useApp } from '../state/AppContext';
 import { nicknameProblem } from './Onboarding';
 import { ContactForm, PLATFORM_LABEL, QuotaLine } from './shared';
 import { EMAIL_FEATURES } from '../lib/features';
+import { PushPrompt } from '../components/PushPrompt';
 
 export function Settings() {
   const { backend, session, me, refresh } = useApp();
@@ -170,6 +171,7 @@ export function Settings() {
             onChange={(v) => void run(() => backend.setEmailAlerts(v))}
           />
           ) : null}
+          <PushPrompt compact />
           <QuotaLine entitlement={me.entitlement} />
           <p className="panel__fine">
             {me.entitlement.unlimited

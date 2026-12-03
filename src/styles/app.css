@@ -1950,3 +1950,24 @@ select.field__input {
 .cardpage__howto {
   color: #b3b3b3;
 }
+
+/* Match notifications prompt */
+.push {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-block: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+}
+.push__text {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--fg-soft);
+}
+.push--compact {
+  padding: 12px 0;
+  background: none;
+}
