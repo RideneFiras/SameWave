@@ -16,3 +16,6 @@ coverage/
 public/ocr/
 
 dist-*/
+
+# Video project: sources, caches and renders stay local
+videos/
