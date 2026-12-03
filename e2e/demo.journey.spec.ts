@@ -36,11 +36,37 @@ test('no match, later match, request, acceptance, revoke', async ({ page }) => {
         },
       });
     });
-    const expectedText = `I found my music twin on Samewave: ${score}% the same soundtrack. Find yours: ${new URL(page.url()).origin}/?utm_source=share&utm_medium=story&utm_campaign=match_card #musictwin #wrapped`;
-    await expect(page.getByLabel('Or post this text')).toHaveValue(expectedText);
-    await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+    await page.getByRole('button', { name: 'X', exact: true }).click();
+    const xHref = await page.getByRole('link', { name: 'Post on X' }).getAttribute('href');
+    const intent = new URL(xHref!);
+    expect(intent.origin + intent.pathname).toBe('https://x.com/intent/post');
+    expect(intent.searchParams.get('text')).toContain('#samewavematch');
+    expect(intent.searchParams.get('url')).toContain('utm_source=x');
+    expect(intent.searchParams.get('url')).toContain('utm_campaign=match_card');
+    expect(
+      `${intent.searchParams.get('text')}\n${intent.searchParams.get('url')}`.length,
+    ).toBeLessThan(240);
+    await expect(page.getByRole('link', { name: 'Post on X' })).toHaveAttribute('rel', 'noopener');
+    await page.getByRole('button', { name: 'WhatsApp', exact: true }).click();
+    const whatsapp = new URL(
+      (await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'))!,
+    );
+    expect(whatsapp.origin).toBe('https://wa.me');
+    expect(whatsapp.searchParams.get('text')).toContain('utm_source=whatsapp');
+    for (const platform of ['X', 'Instagram Story', 'TikTok', 'WhatsApp', 'Other']) {
+      await page.getByRole('button', { name: platform, exact: true }).click();
+      const caption = await page.getByLabel('Caption', { exact: true }).inputValue();
+      expect(caption).toContain('#samewavematch');
+      expect(caption).not.toContain(otherNickname);
+      expect(caption).not.toContain('link in bio');
+      expect(caption).toContain('getsamewave.pages.dev');
+    }
+    const expectedText = await page.getByLabel('Caption', { exact: true }).inputValue();
+    expect(expectedText).toContain(`${score}% same soundtrack`);
+    expect(expectedText).toContain('utm_source=share&utm_medium=story&utm_campaign=match_card');
+    await page.getByRole('button', { name: 'Copy caption', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-copied-text', expectedText);
-    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await page.getByRole('button', { name: 'Share image', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-shared-text', expectedText);
     await expect(page.locator('html')).toHaveAttribute(
       'data-shared-file',

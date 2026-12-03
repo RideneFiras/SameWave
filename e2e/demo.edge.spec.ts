@@ -71,7 +71,9 @@ test('form errors are announced and block progress', async ({ page }) => {
   await page.getByRole('button', { name: 'Save and start searching' }).click();
   await expect(page.getByText('Songs without an artist are not saved.')).toBeVisible();
   await page.getByRole('button', { name: 'Save what I have and finish later' }).click();
-  await expect(page.getByRole('heading', { name: 'Your list is too short to search.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Your list is too short to search.' }),
+  ).toBeVisible();
 });
 
 test('discovery was not ticked: search is paused until the user resumes', async ({ page }) => {
@@ -99,7 +101,9 @@ test('keyboard only: skip link, sign in and reach the profile form', async ({ pa
 test('reduced motion switches the search animation off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await demoOnboard(page);
-  const animation = await page.locator('.dial--searching .dial__svg').evaluate((el) => getComputedStyle(el).animationName);
+  const animation = await page
+    .locator('.dial--searching .dial__svg')
+    .evaluate((el) => getComputedStyle(el).animationName);
   expect(animation).toBe('none');
 });
 
@@ -128,9 +132,31 @@ test('account can be exported and deleted', async ({ page }) => {
 
 test('share card renders and offers a text fallback with a tagged link', async ({ page }) => {
   await demoOnboard(page);
-  await page.goto('/card');
-  await expect(page.getByRole('img', { name: /Share card/ })).toBeVisible();
-  await expect(page.getByLabel('Or post this text')).toHaveValue(/utm_source=share/);
+  await page.getByRole('link', { name: 'Share your card', exact: true }).click();
+  const preview = page.getByTestId('listener-card-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveAccessibleName(/looking for my music twin/);
+  await expect(preview).toHaveAccessibleName(
+    /My top 3: Marlow Vane, The Quiet Arcade, Sable Orchard/,
+  );
+  await expect(preview).not.toHaveAccessibleName(/halflight|listener@example/);
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue(
+    /utm_source=share&utm_medium=story&utm_campaign=looking_card/,
+  );
+  await page.getByRole('button', { name: 'Instagram Story', exact: true }).click();
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue(
+    /#samewavematch #spotifywrapped #musictwin #wrapped2026/,
+  );
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue(/utm_source=instagram/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Instagram Story', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: 'Share image', exact: true })).toHaveCount(0);
+  await page.getByLabel('Show my top three artists').uncheck();
+  await expect(preview).not.toHaveAccessibleName(/Marlow Vane/);
+  await expect(page.getByLabel('Caption', { exact: true })).not.toHaveValue(/Marlow Vane/);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download image' }).click();
   expect((await download).suggestedFilename()).toBe('samewave-card.png');

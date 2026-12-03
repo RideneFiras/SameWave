@@ -12,10 +12,32 @@ import {
 } from '../components/ui';
 import { useApp, useLoad } from '../state/AppContext';
 
-/** The address printed on shared images. Local and preview hosts fall back to the public site. */
-function publicHost() {
-  const host = window.location.host;
-  return /^(localhost|127\.|\[::1\])|\.getsamewave\.pages\.dev$/.test(host) ? 'getsamewave.pages.dev' : host;
+const PUBLIC_HOST = 'getsamewave.pages.dev';
+const PLATFORMS = [
+  ['x', 'X'],
+  ['instagram', 'Instagram Story'],
+  ['tiktok', 'TikTok'],
+  ['whatsapp', 'WhatsApp'],
+  ['share', 'Other'],
+] as const;
+type Platform = (typeof PLATFORMS)[number][0];
+const PLATFORM_KEY = 'samewave.share-platform';
+
+function initialPlatform(): Platform {
+  try {
+    const saved = localStorage.getItem(PLATFORM_KEY);
+    return PLATFORMS.find(([id]) => id === saved)?.[0] ?? 'share';
+  } catch {
+    return 'share';
+  }
+}
+
+function shorten(value: string, limit: number) {
+  return value.length <= limit
+    ? value
+    : limit > 0
+      ? `${value.slice(0, limit - 1).trimEnd()}\u2026`
+      : '';
 }
 
 const W = 1080;
@@ -185,6 +207,9 @@ function drawMatch(canvas: HTMLCanvasElement, story: MatchStory, host: string) {
       );
   }
 
+  ctx.fillStyle = '#fff';
+  ctx.font = `600 34px ${TEXT}`;
+  ctx.fillText('#samewavematch', 80, 1656);
   ctx.fillStyle = ORANGE;
   ctx.fillRect(0, 1712, W, H - 1712);
   ctx.fillStyle = INK;
@@ -209,7 +234,7 @@ function draw(canvas: HTMLCanvasElement, artists: string[], host: string, story?
   ctx.fillText('LISTENER CARD', W - 80, 140);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
-  ['Different lives.', 'Same soundtrack.'].forEach((line, i) =>
+  ["I'm looking for", 'my music twin'].forEach((line, i) =>
     fitText(ctx, line, 72, 344 + i * 130, W - 144, 122, (px) => `900 ${px}px ${DISPLAY}`),
   );
 
@@ -220,8 +245,8 @@ function draw(canvas: HTMLCanvasElement, artists: string[], host: string, story?
   if (artists.length) {
     ctx.fillStyle = MUTE;
     ctx.font = `500 28px ${TEXT}`;
-    ctx.fillText('MY TOP ARTISTS', 80, 1080);
-    artists.slice(0, 5).forEach((name, i) => {
+    ctx.fillText('My top 3:', 80, 1080);
+    artists.slice(0, 3).forEach((name, i) => {
       const y = 1190 + i * 96;
       ctx.fillStyle = MUTE;
       ctx.font = `500 28px ${TEXT}`;
@@ -236,11 +261,14 @@ function draw(canvas: HTMLCanvasElement, artists: string[], host: string, story?
       (line, i) => ctx.fillText(line, 80, 1200 + i * 72),
     );
   }
+  ctx.fillStyle = '#fff';
+  ctx.font = `600 34px ${TEXT}`;
+  ctx.fillText('#samewavematch', 80, 1656);
   ctx.fillStyle = ORANGE;
   ctx.fillRect(0, 1712, W, H - 1712);
   ctx.fillStyle = INK;
   ctx.font = `800 50px ${DISPLAY}`;
-  ctx.fillText('Add yours. See who matches.', 80, 1792);
+  ctx.fillText('Find yours at', 80, 1792);
   fitText(ctx, host, 80, 1848, W - 160, 30, (px) => `600 ${px}px ${TEXT}`);
   ctx.font = `400 24px ${TEXT}`;
   ctx.fillText('Independent. Not affiliated with Spotify.', 80, 1896);
@@ -290,22 +318,58 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
   const { backend, me } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showArtists, setShowArtists] = useState(true);
+  const [platform, setPlatform] = useState<Platform>(initialPlatform);
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [image, setImage] = useState<{ key: string; blob: Blob | null } | null>(null);
 
   const artists = useMemo(
-    () => (showArtists ? (me?.music.artists ?? []).slice(0, 5).map((a) => a.name) : []),
+    () => (showArtists ? (me?.music.artists ?? []).slice(0, 3).map((a) => a.name) : []),
     [me, showArtists],
   );
-  const link = story
-    ? `${window.location.origin}/?utm_source=share&utm_medium=story&utm_campaign=match_card`
-    : `${window.location.origin}/?utm_source=share&utm_medium=card&utm_campaign=listener_card`;
-  const text = story
-    ? `I found my music twin on Samewave: ${story.score}% the same soundtrack. Find yours: ${link} #musictwin #wrapped`
+  const link = `https://${PUBLIC_HOST}/?utm_source=${platform}&utm_medium=story&utm_campaign=${story ? 'match_card' : 'looking_card'}`;
+  const socialVideo = platform === 'instagram' || platform === 'tiktok';
+  const tags = socialVideo
+    ? '#samewavematch #spotifywrapped #musictwin #wrapped2026'
+    : `#samewavematch #SpotifyWrapped ${story ? '#musictwin' : '#audiotwin'}`;
+  const intro = story
+    ? `Found my music twin on Samewave: ${story.score}% same soundtrack.`
+    : "I'm looking for my music twin.";
+  const detail = story
+    ? story.artists.length
+      ? ` We both have ${story.artists[0]} on repeat.`
+      : ''
     : artists.length
-      ? `My year: ${artists.join(', ')}. I am looking for the listener who had the same one. Add yours on Samewave: ${link}`
-      : `I added my year in music to Samewave and I am waiting for the listener who had the same one. Add yours: ${link}`;
+      ? ` My top 3: ${artists.join(', ')}.`
+      : '';
+  // X includes the full tagged URL in its character budget, even though the intent sends it separately.
+  const suffix = ` ${story ? 'Find yours' : 'Find me'} ${tags}`;
+  const body =
+    platform === 'x'
+      ? `${intro}${shorten(detail, Math.max(0, 239 - intro.length - suffix.length - link.length - 1))}${suffix}`
+      : `${intro}${detail}${socialVideo ? '\n' : ' '}${story ? 'Find yours' : 'Find me'} ${tags}`;
+  const text = `${body}\n${link}`;
+  const externalUrl =
+    platform === 'x'
+      ? `https://x.com/intent/post?${new URLSearchParams({ text: body, url: link })}`
+      : `https://wa.me/?${new URLSearchParams({ text })}`;
+  const howTo = {
+    x: 'X: we open the post for you; attach the image you downloaded.',
+    instagram: 'Instagram: download, add to your story, add a Link sticker with the address.',
+    tiktok: 'TikTok: download, post as a photo, paste the caption.',
+    whatsapp: 'WhatsApp: open your chat, then attach the image you downloaded.',
+    share: 'Share the image and caption, or copy the caption to post anywhere.',
+  }[platform];
+
+  function choosePlatform(next: Platform) {
+    setPlatform(next);
+    setNote(null);
+    try {
+      localStorage.setItem(PLATFORM_KEY, next);
+    } catch {
+      /* Storage is optional. */
+    }
+  }
 
   const imageKey = JSON.stringify(story ?? artists);
   const ready = image?.key === imageKey;
@@ -323,7 +387,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
         draw(
           canvas,
           Array.isArray(content) ? content : [],
-          publicHost(),
+          PUBLIC_HOST,
           Array.isArray(content) ? undefined : content,
         );
         canvas.toBlob((next) => {
@@ -342,10 +406,21 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
     };
   }, [imageKey]);
 
-  const counted = useRef(false);
+  const canShareImage = (() => {
+    try {
+      return Boolean(
+        blob &&
+        typeof navigator.share === 'function' &&
+        navigator.canShare?.({
+          files: [new File([blob], filename, { type: 'image/png' })],
+        }),
+      );
+    } catch {
+      return false;
+    }
+  })();
+
   function count() {
-    if (counted.current) return;
-    counted.current = true;
     void backend.trackEvent('share').catch(() => undefined);
   }
 
@@ -366,14 +441,12 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
 
   async function share() {
     if (typeof navigator.share !== 'function') {
-      setNote(
-        'Sharing is not available here. Download the image and copy the link for your story.',
-      );
+      setNote('Sharing is not available here. Download the image and copy the caption.');
       return;
     }
     const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
     try {
-      const hasFile = Boolean(file && navigator.canShare?.({ files: [file] }));
+      const hasFile = canShareImage;
       if (file && hasFile) {
         await navigator.share({ files: [file], text });
       } else {
@@ -390,7 +463,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setNote('Text and link copied.');
+      setNote('Caption copied.');
       count();
     } catch {
       setNote('Copy did not work here. Select the text and copy it by hand.');
@@ -403,7 +476,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
         <div className="cardpage__copy">
           <PageHead
             kicker="Share"
-            title={story ? 'I found my music twin.' : 'Bring your listener here.'}
+            title={story ? 'I found my music twin.' : "I'm looking for my music twin."}
             lede={
               story
                 ? undefined
@@ -417,21 +490,47 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
             </p>
           ) : (
             <Toggle
-              label="Show my top five artists"
+              label="Show my top three artists"
               description="Off gives a card with no music details."
               checked={showArtists}
               onChange={setShowArtists}
             />
           )}
+          <div className="cardpage__platforms" role="group" aria-label="Share platform">
+            {PLATFORMS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="cardpage__platform"
+                aria-pressed={platform === id}
+                onClick={() => choosePlatform(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="cardpage__howto">{howTo}</p>
           <div className="actions cardpage__actions">
-            <Button disabled={!ready} onClick={() => void share()}>
-              Share
-            </Button>
+            {platform === 'x' || platform === 'whatsapp' ? (
+              <a
+                className="btn btn--solid"
+                href={externalUrl}
+                target="_blank"
+                rel="noopener"
+                onClick={count}
+              >
+                {platform === 'x' ? 'Post on X' : 'Send on WhatsApp'}
+              </a>
+            ) : canShareImage || (platform === 'share' && typeof navigator.share === 'function') ? (
+              <Button disabled={!ready} onClick={() => void share()}>
+                {canShareImage ? 'Share image' : 'Share caption'}
+              </Button>
+            ) : null}
             <Button variant="ghost" disabled={!blob} onClick={download}>
               Download image
             </Button>
             <Button variant="ghost" onClick={() => void copy()}>
-              Copy link
+              Copy caption
             </Button>
           </div>
           {failed ? (
@@ -441,7 +540,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
           ) : null}
           <div className="field">
             <label className="field__label" htmlFor="share-text">
-              Or post this text
+              Caption
             </label>
             <textarea id="share-text" className="field__input" rows={4} readOnly value={text} />
           </div>
@@ -474,10 +573,10 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
             data-ready={ready && Boolean(blob)}
             aria-label={
               story
-                ? `I found my music twin. ${story.score}% same soundtrack.${story.artists.length ? ` We both have ${story.artists.join(', ')} on repeat.` : ''} Find yours on samewave. ${publicHost()}.`
+                ? `I found my music twin. ${story.score}% same soundtrack.${story.artists.length ? ` We both have ${story.artists.join(', ')} on repeat.` : ''} Find yours on samewave. ${PUBLIC_HOST}. #samewavematch`
                 : artists.length
-                  ? `Share card. Different lives. Same soundtrack. My top artists: ${artists.join(', ')}.`
-                  : 'Share card. Different lives. Same soundtrack.'
+                  ? `I'm looking for my music twin. My top 3: ${artists.join(', ')}. Find yours at ${PUBLIC_HOST}. #samewavematch`
+                  : `I'm looking for my music twin. Find yours at ${PUBLIC_HOST}. #samewavematch`
             }
           />
           <figcaption>1080 × 1920, sized for stories.</figcaption>

@@ -1413,8 +1413,14 @@ select.field__input {
     grid-row: 2;
     max-width: 192px;
   }
-  .cardpage--match .cardpage__actions {
+  .cardpage--match .cardpage__platforms {
     grid-row: 3;
+  }
+  .cardpage--match .cardpage__howto {
+    grid-row: 4;
+  }
+  .cardpage--match .cardpage__actions {
+    grid-row: 5;
   }
 }
 .cardpage__note {
@@ -1915,4 +1921,32 @@ select.field__input {
     gap: 32px;
     padding: 32px;
   }
+}
+
+.cardpage__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cardpage__platform {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--muted, #b3b3b3);
+  border-radius: 999px;
+  background: #181818;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.cardpage__platform[aria-pressed='true'] {
+  background: #c7ff42;
+  border-color: #c7ff42;
+  color: #121212;
+}
+.cardpage__platform:focus-visible {
+  outline: 3px solid #b7a1ff;
+  outline-offset: 3px;
+}
+.cardpage__howto {
+  color: #b3b3b3;
 }

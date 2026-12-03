@@ -42,7 +42,9 @@ for (const [label, viewport] of SIZES) {
     );
     if (overflow) problems.push(`${label}: horizontal overflow on ${name}`);
     const hide = process.env.HIDE_DEMO
-      ? await page.addStyleTag({ content: '.demo-ribbon,.demo-panel{display:none!important}' }).catch(() => null)
+      ? await page
+          .addStyleTag({ content: '.demo-ribbon,.demo-panel{display:none!important}' })
+          .catch(() => null)
       : null;
     await page.screenshot({ path: `${out}/${name}-${label}.png`, fullPage: full });
     if (hide) await hide.evaluate((el) => el.remove());
@@ -135,7 +137,7 @@ for (const [label, viewport] of SIZES) {
   await shot('13-inbox', true);
 
   await page.goto(`${base}/card`);
-  await page.getByRole('heading', { name: 'Bring your listener here.' }).waitFor();
+  await page.getByRole('heading', { name: "I'm looking for my music twin." }).waitFor();
   await page.waitForTimeout(800);
   await shot('14-card', true);
 
