@@ -73,3 +73,15 @@ export async function disablePush(backend: Backend): Promise<PushState> {
   }
   return 'off';
 }
+
+/** Shows a notification from this device only (no server), to check the phone displays them. */
+export async function testPush(): Promise<PushState> {
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification('Samewave test', {
+    body: 'Notifications work on this device. You will get one like this when you have a match.',
+    icon: '/icon-192.png',
+    tag: `test-${Date.now()}`,
+    data: { url: '/waiting' },
+  });
+  return 'on';
+}

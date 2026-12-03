@@ -129,25 +129,45 @@ export function Settings() {
               <dt>Sign-in email</dt>
               <dd>{session?.email ?? 'Not available'} · never shared</dd>
             </div>
-            <div>
-              <dt>Social handle</dt>
-              <dd>
-                {me.contact ? `${PLATFORM_LABEL[me.contact.platform]} · ${me.contact.handle}` : 'None saved'}
-              </dd>
-            </div>
           </dl>
+          <h3 className="h3">Your socials</h3>
+          <p className="panel__fine">
+            Private. You choose, per connection, which ones that listener can see.
+          </p>
+          {(me.socials ?? []).length ? (
+            <ul className="socials-list">
+              {(me.socials ?? []).map((c) => (
+                <li key={c.platform}>
+                  <span>
+                    <b>{PLATFORM_LABEL[c.platform]}</b> {c.handle}
+                  </span>
+                  <Button
+                    variant="quiet"
+                    small
+                    disabled={busy}
+                    onClick={() => void run(() => backend.removeSocial(c.platform), `${PLATFORM_LABEL[c.platform]} removed.`)}
+                  >
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="panel__fine">None saved yet.</p>
+          )}
           {editingContact ? (
             <ContactForm
-              contact={me.contact}
+              contact={null}
+              taken={(me.socials ?? []).map((c) => c.platform)}
               onDone={() => {
                 setEditingContact(false);
-                setNote('Handle updated.');
+                setNote('Social saved.');
               }}
               onCancel={() => setEditingContact(false)}
             />
           ) : (
             <Button variant="ghost" small onClick={() => setEditingContact(true)}>
-              {me.contact ? 'Change or remove handle' : 'Add a handle'}
+              {(me.socials ?? []).length ? 'Add another social' : 'Add a social'}
             </Button>
           )}
         </section>

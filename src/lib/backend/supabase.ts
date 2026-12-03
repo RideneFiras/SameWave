@@ -13,6 +13,7 @@ import {
   type AdminOverview,
   type AdminReport,
   type VisitInfo,
+  type SocialPlatform,
   type MatchView,
   type Me,
   type MusicProfile,
@@ -112,8 +113,10 @@ export class SupabaseBackend implements Backend {
     await this.client.auth.signOut();
   }
 
-  getMe() {
-    return this.rpc<Me>('get_me');
+  async getMe() {
+    const me = await this.rpc<Me>('get_me');
+    if (me && !Array.isArray(me.socials)) me.socials = me.contact ? [me.contact] : [];
+    return me;
   }
   async saveProfile(input: ProfileInput) {
     await this.rpc('save_profile', {
@@ -136,6 +139,12 @@ export class SupabaseBackend implements Backend {
   }
   async setEmailAlerts(value: boolean) {
     await this.rpc('set_email_alerts', { p_value: value });
+  }
+  async removeSocial(platform: SocialPlatform) {
+    await this.rpc('save_contact', { p_platform: platform, p_handle: null });
+  }
+  async askSocial(matchId: string, platform: SocialPlatform) {
+    await this.rpc('ask_social', { p_match_id: matchId, p_platform: platform });
   }
   async saveContact(contact: Contact | null) {
     await this.rpc('save_contact', {

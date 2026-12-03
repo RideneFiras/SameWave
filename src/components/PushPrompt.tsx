@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { disablePush, enablePush, pushState, type PushState } from '../lib/push';
+import { disablePush, enablePush, pushState, testPush, type PushState } from '../lib/push';
 import { useApp } from '../state/AppContext';
 import { Button } from './ui';
 
@@ -49,6 +49,9 @@ export function PushPrompt({ compact = false }: { compact?: boolean }) {
       {state === 'on' ? (
         <>
           <p className="push__text">Match notifications are on for this device.</p>
+          <Button small variant="ghost" busy={busy} onClick={() => void run(() => testPush())}>
+            Send a test
+          </Button>
           <Button
             small
             variant="ghost"

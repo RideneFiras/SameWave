@@ -38,18 +38,26 @@ export const LIMITS = {
   requestExpiryDays: 7,
 } as const;
 
-export type ShareField = 'nickname' | 'social' | 'top_lists';
-export const SHARE_FIELDS: readonly ShareField[] = ['nickname', 'social', 'top_lists'];
-
-export type SocialPlatform = 'instagram' | 'x' | 'tiktok' | 'discord' | 'lastfm' | 'other';
+export type SocialPlatform = 'instagram' | 'x' | 'tiktok' | 'snapchat' | 'discord' | 'lastfm' | 'other';
 export const SOCIAL_PLATFORMS: readonly SocialPlatform[] = [
   'instagram',
   'x',
   'tiktok',
+  'snapchat',
   'discord',
   'lastfm',
   'other',
 ];
+
+/** 'social' (legacy) shares every social; 'social:<platform>' shares one. */
+export type ShareField = 'nickname' | 'social' | 'top_lists' | `social:${SocialPlatform}`;
+export const SHARE_FIELDS: readonly ShareField[] = [
+  'nickname',
+  'social',
+  'top_lists',
+  ...SOCIAL_PLATFORMS.map((p) => `social:${p}` as const),
+];
+export const socialField = (p: SocialPlatform): ShareField => `social:${p}`;
 
 export interface Contact {
   platform: SocialPlatform;
@@ -75,7 +83,10 @@ export interface Entitlement {
 export interface Me {
   profile: Profile | null;
   music: MusicProfile;
+  /** First saved social, kept for older screens. */
   contact: Contact | null;
+  /** Every saved social, one per platform. */
+  socials: Contact[];
   entitlement: Entitlement;
   /** True when the music profile meets the minimum needed for matching. */
   searchable: boolean;
@@ -122,6 +133,7 @@ export interface MatchView {
 export interface RevealedInfo {
   nickname?: string;
   social?: Contact;
+  socials?: Contact[];
   topLists?: MusicProfile;
 }
 
@@ -133,10 +145,18 @@ export interface ConnectionView {
   theirs: RevealedInfo;
   /** Fields I currently share with them. */
   mine: ShareField[];
+  /** Platforms they asked me for, and platforms I asked them for. */
+  asksToMe?: SocialPlatform[];
+  myAsks?: SocialPlatform[];
 }
 
 export type NotificationKind =
-  'new_match' | 'request_received' | 'request_accepted' | 'request_declined' | 'request_expired';
+  | 'new_match'
+  | 'request_received'
+  | 'request_accepted'
+  | 'request_declined'
+  | 'request_expired'
+  | 'social_requested';
 
 export interface NotificationView {
   id: string;
@@ -271,7 +291,11 @@ export interface Backend {
   saveMusic(music: MusicProfile): Promise<void>;
   setDiscoverable(value: boolean): Promise<void>;
   setEmailAlerts(value: boolean): Promise<void>;
+  /** Saves one platform's handle; null removes every social. */
   saveContact(contact: Contact | null): Promise<void>;
+  removeSocial(platform: SocialPlatform): Promise<void>;
+  /** Ask a connection for one platform. Repeating is a no-op. */
+  askSocial(matchId: string, platform: SocialPlatform): Promise<void>;
 
   listMatches(): Promise<MatchView[]>;
   sendRequest(matchId: string, fields: ShareField[]): Promise<void>;

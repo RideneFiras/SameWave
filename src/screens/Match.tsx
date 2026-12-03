@@ -268,7 +268,7 @@ export function Match() {
                   legend="What you share with them"
                   value={fields}
                   onChange={setFields}
-                  contact={me.contact}
+                  socials={me.socials ?? (me.contact ? [me.contact] : [])}
                   onContactSaved={() => undefined}
                   disabled={busy}
                 />
@@ -305,7 +305,7 @@ export function Match() {
                   legend="If you accept, you share"
                   value={fields}
                   onChange={setFields}
-                  contact={me.contact}
+                  socials={me.socials ?? (me.contact ? [me.contact] : [])}
                   onContactSaved={() => undefined}
                   disabled={busy}
                 />
@@ -361,7 +361,7 @@ export function Match() {
                       legend="If they accept, you share"
                       value={fields}
                       onChange={setFields}
-                      contact={me.contact}
+                      socials={me.socials ?? (me.contact ? [me.contact] : [])}
                       onContactSaved={() => undefined}
                       disabled={busy}
                     />

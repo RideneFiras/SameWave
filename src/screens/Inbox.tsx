@@ -12,6 +12,7 @@ const ACTIVITY: Record<NotificationKind, string> = {
   request_accepted: 'Your request was accepted. You are connected.',
   request_declined: 'Your request was not accepted this time.',
   request_expired: 'A request ran out without an answer.',
+  social_requested: 'A connection asked for one of your socials.',
 };
 
 export function Inbox() {

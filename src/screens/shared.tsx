@@ -8,6 +8,7 @@ import {
   type Entitlement,
   type ShareField,
   type SocialPlatform,
+  socialField,
 } from '../lib/contracts';
 import { errorCode, errorMessage, useApp } from '../state/AppContext';
 
@@ -19,23 +20,28 @@ export function daysUntil(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 }
 
-export const FIELD_LABEL: Record<ShareField, string> = {
+const BASE_LABEL: Record<string, string> = {
   nickname: 'Nickname',
-  social: 'Social handle',
+  social: 'Socials',
   top_lists: 'Full top lists',
 };
+export function fieldLabel(f: ShareField): string {
+  if (f.startsWith('social:')) return PLATFORM_LABEL[f.slice(7) as SocialPlatform] ?? 'Social';
+  return BASE_LABEL[f] ?? f;
+}
 
 export const PLATFORM_LABEL: Record<SocialPlatform, string> = {
   instagram: 'Instagram',
   x: 'X',
   tiktok: 'TikTok',
+  snapchat: 'Snapchat',
   discord: 'Discord',
   lastfm: 'Last.fm',
   other: 'Other',
 };
 
 export function listFields(fields: ShareField[]): string {
-  return fields.map((f) => FIELD_LABEL[f].toLowerCase()).join(', ');
+  return fields.map((f) => fieldLabel(f).toLowerCase()).join(', ');
 }
 
 export function creditsLeft(e: Entitlement): number {
@@ -73,18 +79,28 @@ export function QuotaLine({ entitlement }: { entitlement: Entitlement }) {
 
 interface SharingChooserProps {
   value: ShareField[];
-  onChange: (fields: ShareField[]) => void;
-  contact: Contact | null;
+  onChange: (next: ShareField[]) => void;
+  /** Every saved social; each can be shared on its own. */
+  socials: Contact[];
   onContactSaved: () => void;
   legend: string;
   disabled?: boolean;
 }
 
 /** Nickname is always part of a connection; the handle and full list are opt-in. */
-export function SharingChooser({ value, onChange, contact, onContactSaved, legend, disabled }: SharingChooserProps) {
+export function SharingChooser({ value, onChange, socials, onContactSaved, legend, disabled }: SharingChooserProps) {
   const [editing, setEditing] = useState(false);
+  const legacyAll = value.includes('social');
+  const isOn = (p: SocialPlatform) => legacyAll || value.includes(socialField(p));
   const toggle = (field: ShareField, on: boolean) =>
     onChange(on ? [...new Set([...value, field])] : value.filter((f) => f !== field));
+  const toggleSocial = (p: SocialPlatform, on: boolean) => {
+    // Expand the old "all socials" choice into one entry per platform before changing one.
+    const base = legacyAll
+      ? [...value.filter((f) => f !== 'social'), ...socials.map((s) => socialField(s.platform))]
+      : value;
+    onChange(on ? [...new Set([...base, socialField(p)])] : base.filter((f) => f !== socialField(p)));
+  };
   return (
     <fieldset className="sharing">
       <legend className="h3">{legend}</legend>
@@ -95,18 +111,20 @@ export function SharingChooser({ value, onChange, contact, onContactSaved, legen
         disabled
         onChange={() => undefined}
       />
-      <Check
-        label={contact ? `My ${PLATFORM_LABEL[contact.platform]} handle: ${contact.handle}` : 'My social handle'}
-        description={
-          contact ? 'So you can talk somewhere you already use.' : 'Add a handle first if you want to share one.'
-        }
-        checked={value.includes('social') && Boolean(contact)}
-        disabled={disabled || !contact}
-        onChange={(on) => toggle('social', on)}
-      />
+      {socials.map((c) => (
+        <Check
+          key={c.platform}
+          label={`My ${PLATFORM_LABEL[c.platform]}: ${c.handle}`}
+          description="Only this handle, only with this listener."
+          checked={isOn(c.platform)}
+          disabled={disabled}
+          onChange={(on) => toggleSocial(c.platform, on)}
+        />
+      ))}
       {editing ? (
         <ContactForm
-          contact={contact}
+          contact={null}
+          taken={socials.map((c) => c.platform)}
           onDone={() => {
             setEditing(false);
             onContactSaved();
@@ -115,7 +133,7 @@ export function SharingChooser({ value, onChange, contact, onContactSaved, legen
         />
       ) : (
         <Button variant="quiet" small onClick={() => setEditing(true)} disabled={disabled}>
-          {contact ? 'Change handle' : '+ Add a handle'}
+          {socials.length ? '+ Add another social' : '+ Add a social'}
         </Button>
       )}
       <Check
@@ -128,16 +146,18 @@ export function SharingChooser({ value, onChange, contact, onContactSaved, legen
     </fieldset>
   );
 }
-
 interface ContactFormProps {
   contact: Contact | null;
+  /** Platforms already saved (the form starts on a free one). */
+  taken?: SocialPlatform[];
   onDone: () => void;
   onCancel?: () => void;
 }
-
-export function ContactForm({ contact, onDone, onCancel }: ContactFormProps) {
+export function ContactForm({ contact, taken = [], onDone, onCancel }: ContactFormProps) {
   const { backend, refresh } = useApp();
-  const [platform, setPlatform] = useState<SocialPlatform>(contact?.platform ?? 'instagram');
+  const [platform, setPlatform] = useState<SocialPlatform>(
+    contact?.platform ?? SOCIAL_PLATFORMS.find((p) => !taken.includes(p)) ?? 'instagram',
+  );
   const [handle, setHandle] = useState(contact?.handle ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -208,13 +228,9 @@ export function ContactForm({ contact, onDone, onCancel }: ContactFormProps) {
       />
       <div className="actions">
         <Button type="submit" small busy={busy}>
-          Save handle
+          Save
         </Button>
-        {contact ? (
-          <Button variant="quiet" small disabled={busy} onClick={() => void save(null)}>
-            Remove
-          </Button>
-        ) : null}
+
         {onCancel ? (
           <Button variant="quiet" small disabled={busy} onClick={onCancel}>
             Cancel

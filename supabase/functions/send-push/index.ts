@@ -6,6 +6,7 @@ const TEXT: Record<string, { title: string; body: string; url: string }> = {
   new_match: { title: 'You have a match on Samewave', body: 'Someone with your taste just joined. See what you share.', url: '/waiting' },
   request_received: { title: 'A listener wants to connect', body: 'Open Samewave to accept or decline.', url: '/requests' },
   request_accepted: { title: 'Your request was accepted', body: 'You are connected. See what they shared.', url: '/requests' },
+  social_requested: { title: 'A connection asked for your social', body: 'Open Samewave to share it, or ignore it.', url: '/requests' },
 };
 
 Deno.serve(async (request: Request) => {
@@ -33,7 +34,7 @@ Deno.serve(async (request: Request) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({ ...text, tag: row.kind }),
+            JSON.stringify({ ...text, tag: `${row.kind}-${row.id}` }),
             { TTL: 60 * 60 * 24, urgency: 'normal' },
           );
           ok = true;

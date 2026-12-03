@@ -29,6 +29,7 @@ import {
   type RevealedInfo,
   type Session,
   type ShareField,
+  type SocialPlatform,
 } from '../contracts';
 import {
   ALGORITHM_VERSION,
@@ -78,6 +79,8 @@ interface DemoState {
   profile: Profile | null;
   music: MusicProfile;
   contact: Contact | null;
+  socials?: Contact[];
+  asks?: Record<string, SocialPlatform[]>;
   consumed: number;
   listeners: DemoListener[];
   matches: DemoMatch[];
@@ -224,10 +227,19 @@ export class DemoBackend implements Backend {
     if (!match || this.state.blocked.includes(match.listenerId)) throw new BackendError('not_available');
     return match;
   }
+  private socials(): Contact[] {
+    return this.state.socials ?? (this.state.contact ? [this.state.contact] : []);
+  }
+  private checkSocialFields(clean: ShareField[]) {
+    const have = new Set(this.socials().map((s) => s.platform));
+    if (clean.includes('social') && have.size === 0) throw new BackendError('invalid_input');
+    for (const f of clean)
+      if (f.startsWith('social:') && !have.has(f.slice(7) as SocialPlatform)) throw new BackendError('invalid_input');
+  }
   private validateFields(fields: ShareField[]): ShareField[] {
     const clean = SHARE_FIELDS.filter((f) => fields.includes(f));
     if (!clean.includes('nickname')) throw new BackendError('invalid_input');
-    if (clean.includes('social') && !this.state.contact) throw new BackendError('invalid_input');
+    this.checkSocialFields(clean);
     return clean;
   }
 
@@ -302,7 +314,8 @@ export class DemoBackend implements Backend {
     return {
       profile: this.state.profile,
       music: this.state.music,
-      contact: this.state.contact,
+      contact: this.socials()[0] ?? null,
+      socials: this.socials(),
       entitlement: this.entitlement(),
       searchable: this.searchable(),
       isAdmin: true,
@@ -364,12 +377,35 @@ export class DemoBackend implements Backend {
     if (contact && (!contact.handle.trim() || contact.handle.length > LIMITS.handleMax)) {
       throw new BackendError('invalid_input');
     }
-    this.state.contact = contact ? { platform: contact.platform, handle: contact.handle.trim() } : null;
     if (!contact) {
+      this.state.socials = [];
       for (const grant of Object.values(this.state.grants)) {
-        grant.mine = grant.mine.filter((f) => f !== 'social');
+        grant.mine = grant.mine.filter((f) => f !== 'social' && !f.startsWith('social:'));
       }
+    } else {
+      const clean = { platform: contact.platform, handle: contact.handle.trim() };
+      this.state.socials = [...this.socials().filter((s) => s.platform !== clean.platform), clean];
     }
+    this.state.contact = this.socials()[0] ?? null;
+    this.save();
+  }
+
+  async removeSocial(platform: SocialPlatform) {
+    this.requireSession();
+    this.state.socials = this.socials().filter((s) => s.platform !== platform);
+    this.state.contact = this.state.socials[0] ?? null;
+    for (const grant of Object.values(this.state.grants)) {
+      grant.mine = grant.mine.filter((f) => f !== `social:${platform}`);
+    }
+    this.save();
+  }
+
+  async askSocial(matchId: string, platform: SocialPlatform) {
+    this.requireSession();
+    if (!this.state.grants[matchId]) throw new BackendError('not_available');
+    const asks = { ...(this.state.asks ?? {}) };
+    asks[matchId] = [...new Set([...(asks[matchId] ?? []), platform])];
+    this.state.asks = asks;
     this.save();
   }
 
@@ -472,15 +508,26 @@ export class DemoBackend implements Backend {
   async listConnections(): Promise<ConnectionView[]> {
     this.requireSession();
     return Object.entries(this.state.grants)
-      .map(([matchId, grant]) => {
+      .map(([matchId, grant]): ConnectionView | null => {
         const match = this.state.matches.find((m) => m.id === matchId);
         const listener = this.state.listeners.find((l) => l.id === match?.listenerId);
         if (!match || !listener || this.state.blocked.includes(listener.id)) return null;
         const theirs: RevealedInfo = {};
         if (grant.theirs.includes('nickname')) theirs.nickname = listener.nickname;
-        if (grant.theirs.includes('social')) theirs.social = listener.contact;
+        if (grant.theirs.includes('social') || grant.theirs.includes(`social:${listener.contact.platform}`)) {
+          theirs.social = listener.contact;
+          theirs.socials = [listener.contact];
+        }
         if (grant.theirs.includes('top_lists')) theirs.topLists = { ...listener.music, minutes: null };
-        return { matchId, score: match.score, connectedAt: grant.connectedAt, theirs, mine: grant.mine };
+        return {
+          matchId,
+          score: match.score,
+          connectedAt: grant.connectedAt,
+          theirs,
+          mine: grant.mine,
+          asksToMe: [] as SocialPlatform[],
+          myAsks: this.state.asks?.[matchId] ?? [],
+        };
       })
       .filter((c): c is ConnectionView => c !== null);
   }
@@ -490,7 +537,7 @@ export class DemoBackend implements Backend {
     const grant = this.state.grants[matchId];
     if (!grant) throw new BackendError('not_available');
     const clean = SHARE_FIELDS.filter((f) => fields.includes(f));
-    if (clean.includes('social') && !this.state.contact) throw new BackendError('invalid_input');
+    this.checkSocialFields(clean);
     grant.mine = clean;
     this.save();
   }
@@ -535,7 +582,7 @@ export class DemoBackend implements Backend {
       account: { email: session.email },
       profile: this.state.profile,
       music: this.state.music,
-      contact: this.state.contact,
+      socials: this.socials(),
       entitlement: this.entitlement(),
       requests: this.state.requests.map(({ direction, status, createdAt, offeredFields }) => ({
         direction,
