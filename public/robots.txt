@@ -7,6 +7,7 @@ Allow: /icon-512.png
 Allow: /apple-touch-icon.png
 Allow: /favicon.svg
 Allow: /llms.txt
+Allow: /google75886d70e7e8c8d2.html
 Allow: /privacy
 Allow: /terms
 Allow: /fonts/
