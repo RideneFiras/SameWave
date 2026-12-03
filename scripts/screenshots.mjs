@@ -41,7 +41,11 @@ for (const [label, viewport] of SIZES) {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     );
     if (overflow) problems.push(`${label}: horizontal overflow on ${name}`);
+    const hide = process.env.HIDE_DEMO
+      ? await page.addStyleTag({ content: '.demo-ribbon,.demo-panel{display:none!important}' }).catch(() => null)
+      : null;
     await page.screenshot({ path: `${out}/${name}-${label}.png`, fullPage: full });
+    if (hide) await hide.evaluate((el) => el.remove());
   };
 
   await page.goto(base);
