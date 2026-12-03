@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { demoOnboard, expectNoOverflow } from './steps';
+import { demoOnboard, expectNoOverflow, skipMatchReveal } from './steps';
 
 test('no match, later match, request, acceptance, revoke', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('shares your');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Different lives.Same soundtrack.');
   await expect(page.getByText('not affiliated with, sponsored by or endorsed by Spotify')).toBeVisible();
   await expectNoOverflow(page);
 
@@ -25,6 +25,7 @@ test('no match, later match, request, acceptance, revoke', async ({ page }) => {
   await page.getByRole('button', { name: 'A close listener joins' }).click();
   await expect(page.getByRole('heading', { name: 'One listener is on your wavelength.' })).toBeVisible();
   await page.locator('.signal-card').click();
+  await skipMatchReveal(page);
 
   // Anonymous until consent: evidence only, no identity.
   await expect(page.getByText('Anonymous listener')).toBeVisible();
@@ -59,6 +60,7 @@ test('incoming request can be declined, and a listener can be blocked', async ({
   await demoOnboard(page);
   await page.getByRole('button', { name: 'A close listener joins' }).click();
   await page.locator('.signal-card').click();
+  await skipMatchReveal(page);
 
   await page.getByRole('button', { name: 'They send you a request' }).click();
   await expect(page.getByRole('heading', { name: 'This listener wants to connect.' })).toBeVisible();

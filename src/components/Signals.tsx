@@ -1,126 +1,123 @@
-import { useId } from 'react';
+﻿import { useId } from 'react';
 
-function wavePath(
-  width: number,
-  mid: number,
-  amplitude: number,
-  cycles: number,
-  phase: number,
-  envelope = true,
-): string {
-  const steps = 96;
-  let d = '';
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    const env = envelope ? Math.sin(Math.PI * t) ** 0.8 : 1;
-    const y = mid + Math.sin(t * cycles * Math.PI * 2 + phase) * amplitude * env;
-    d += `${i === 0 ? 'M' : 'L'}${(t * width).toFixed(1)} ${y.toFixed(1)} `;
-  }
-  return d.trim();
+/** Original two-record identity. No music-service artwork or listener data. */
+export function RecordDisc({
+  side,
+  x,
+  y,
+  angle = 0,
+}: {
+  side: 'you' | 'other';
+  x: number;
+  y: number;
+  angle?: number;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <circle r="166" />
+      {[148, 136, 124, 112, 100, 88, 76].map((r) => (
+        <circle key={r} r={r} className="record__groove" />
+      ))}
+      <circle r="53" className="record__label" />
+      <path
+        d={side === 'you' ? 'M-24 0h48M0-24v48' : 'M-18-18l36 36M18-18l-36 36'}
+        stroke={side === 'you' ? '#c7ff42' : '#b7a1ff'}
+        strokeWidth="4"
+      />
+      <circle r="6" className="record__hole" />
+    </g>
+  );
 }
 
-interface TwoSignalsProps {
-  /** 0 = out of phase and apart, 1 = fully aligned. */
-  resonance: number;
-  className?: string;
+export function RecordArtwork({
+  title,
+  className = '',
+  resonance = 0.74,
+}: {
   title?: string;
-  /** Animate once from apart to the given resonance (match moment). */
-  animateIn?: boolean;
-}
-
-/**
- * Two independent waveforms. As resonance rises they share frequency, phase
- * and baseline. Decorative unless a title is given.
- */
-export function TwoSignals({ resonance, className, title, animateIn }: TwoSignalsProps) {
+  className?: string;
+  resonance?: number;
+}) {
   const id = useId();
-  const r = Math.max(0, Math.min(1, resonance));
-  const w = 640;
-  const h = 200;
-  const gap = (1 - r) * 34;
-  const a = wavePath(w, h / 2 - gap, 46, 4, 0);
-  const b = wavePath(w, h / 2 + gap, 46, 4 + (1 - r) * 1.35, (1 - r) * Math.PI * 0.9);
+  const gap = (1 - Math.min(1, Math.max(0, resonance))) * 56;
   return (
     <svg
-      className={`signals ${animateIn ? 'signals--in' : ''} ${className ?? ''}`}
-      viewBox={`0 0 ${w} ${h}`}
+      className={`records ${className}`}
+      viewBox="0 0 720 480"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? id : undefined}
-      preserveAspectRatio="none"
     >
       {title ? <title id={id}>{title}</title> : null}
-      <line x1="0" x2={w} y1={h / 2} y2={h / 2} className="signals__axis" />
-      <path d={b} className="signals__b" />
-      <path d={a} className="signals__a" />
+      <g className="record--you">
+        <RecordDisc side="you" x={230 - gap} y={245} angle={-18} />
+      </g>
+      <g className="record--other">
+        <RecordDisc side="other" x={490 + gap} y={220} angle={18} />
+      </g>
+      <path
+        className="record__star"
+        d="m367 206 12 23 26-1-15 22 9 25-25-8-21 16 0-27-23-13 25-8z"
+      />
     </svg>
   );
 }
 
-interface TunerDialProps {
-  /** Needle position 0..1 along the band. */
-  position: number;
-  /** Label under the needle, e.g. "SEARCH ACTIVE". */
-  readout?: string;
+// Preserve established imports and test hooks while replacing the tuner.
+export function TwoSignals({
+  resonance,
+  className,
+  title,
+  animateIn,
+}: {
+  resonance: number;
   className?: string;
-  /** Slow one-directional drift, disabled under reduced motion. */
-  searching?: boolean;
-  locked?: boolean;
+  title?: string;
+  animateIn?: boolean;
+}) {
+  return (
+    <RecordArtwork
+      resonance={resonance}
+      title={title}
+      className={`signals ${animateIn ? 'signals--in' : ''} ${className ?? ''}`}
+    />
+  );
 }
 
-/** Horizontal tuner band with a needle. Purely illustrative; not a live meter. */
-export function TunerDial({ position, readout, className, searching, locked }: TunerDialProps) {
-  const w = 720;
-  const h = 150;
-  const ticks = [];
-  for (let i = 0; i <= 80; i += 1) {
-    const x = 20 + (i / 80) * (w - 40);
-    const major = i % 10 === 0;
-    const mid = i % 5 === 0;
-    ticks.push(
-      <line
-        key={i}
-        x1={x}
-        x2={x}
-        y1={major ? 34 : mid ? 46 : 54}
-        y2={72}
-        className={major ? 'dial__tick dial__tick--major' : 'dial__tick'}
-      />,
-    );
-  }
-  const labels = ['88', '92', '96', '100', '104', '108', '112', '116', '120'];
-  const x = 20 + Math.max(0, Math.min(1, position)) * (w - 40);
+export function TunerDial({
+  position,
+  readout,
+  className,
+  searching,
+  locked,
+}: {
+  position: number;
+  readout?: string;
+  className?: string;
+  searching?: boolean;
+  locked?: boolean;
+}) {
   return (
     <div
       className={`dial ${searching ? 'dial--searching' : ''} ${locked ? 'dial--locked' : ''} ${className ?? ''}`}
     >
-      <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className="dial__svg">
-        <line x1="20" x2={w - 20} y1="72" y2="72" className="dial__base" />
-        {ticks}
-        {labels.map((label, i) => (
-          <text key={label} x={20 + (i / 8) * (w - 40)} y="100" className="dial__label">
-            {label}
-          </text>
-        ))}
-        <g className="dial__needle" style={{ transform: `translateX(${x}px)` }}>
-          <line x1="0" x2="0" y1="14" y2="118" />
-          <circle cx="0" cy="14" r="5" />
-        </g>
-      </svg>
+      <RecordArtwork className="dial__svg" resonance={searching ? 1 : position} />
       {readout ? <p className="dial__readout">{readout}</p> : null}
     </div>
   );
 }
 
-/** Small brand mark: two offset strokes, deliberately not a circle-and-waves logo. */
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`wordmark ${className ?? ''}`}>
-      <svg viewBox="0 0 34 20" aria-hidden="true" className="wordmark__glyph">
-        <path d="M1 10 C5 1, 9 1, 13 10 S21 19, 25 10" />
-        <path d="M9 10 C13 1, 17 1, 21 10 S29 19, 33 10" />
+    <span className={`wordmark ${className}`}>
+      <span className="wordmark__text">samewave</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="wordmark__glyph">
+        <path
+          d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M4.2 19.8 19.8 4.2"
+          stroke="currentColor"
+          strokeWidth="3"
+        />
       </svg>
-      <span className="wordmark__text">Samewave</span>
     </span>
   );
 }

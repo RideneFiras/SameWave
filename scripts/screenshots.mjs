@@ -32,6 +32,7 @@ for (const [label, viewport] of SIZES) {
   page.on('console', (m) => m.type() === 'error' && problems.push(`${label}: console ${m.text()}`));
 
   const shot = async (name, full = false) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(350);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -45,7 +46,7 @@ for (const [label, viewport] of SIZES) {
   await shot('01-landing');
   await shot('01-landing-full', true);
 
-  await page.getByRole('link', { name: 'Start your search' }).first().click();
+  await page.getByRole('link', { name: 'Find my music twin' }).first().click();
   await page.getByLabel('Email address').fill('listener@example.test');
   await shot('02-signin');
   await page.getByRole('button', { name: 'Send me a code' }).click();
@@ -85,8 +86,11 @@ for (const [label, viewport] of SIZES) {
   await shot('08-waiting-found-full', true);
 
   await page.locator('.signal-card').first().click();
+  await page.locator('.match__score').waitFor();
+  const skip = page.getByRole('button', { name: 'Skip', exact: true });
+  if (await skip.isVisible()) await skip.click();
+  await page.locator('.reveal').waitFor({ state: 'detached' });
   await page.getByRole('heading', { name: 'Ask to connect.' }).waitFor();
-  await page.waitForTimeout(1500);
   await shot('09-match-new');
   await shot('09-match-new-full', true);
 

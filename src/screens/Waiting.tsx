@@ -78,7 +78,7 @@ export function Waiting() {
     <Shell theme="room">
       <div className="room">
         <section className="room__main">
-          <Kicker>Waiting room · {profile.nickname}</Kicker>
+          <Kicker>Your discovery · {profile.nickname}</Kicker>
           <h1 className="room__head">{HEAD}</h1>
 
           <div className="glass">
@@ -146,8 +146,15 @@ export function Waiting() {
           ) : null}
 
           {state === 'found' ? (
+            <div className="found-invite">
+              <p>Your music has company. Open a match to hear what you have in common.</p>
+              <LinkButton to={`/matches/${list[0]!.matchId}`}>Open your match</LinkButton>
+            </div>
+          ) : null}
+
+          {state === 'found' ? (
             <ul className="signals-list" role="list">
-              {list.map((match, i) => {
+              {list.map((match) => {
                 const status = statusText(match);
                 return (
                   <li key={match.matchId}>
@@ -160,7 +167,7 @@ export function Waiting() {
                         <span className={`signal-card__status signal-card__status--${status.tone}`}>
                           {status.text}
                         </span>
-                        <span className="signal-card__title">Listener {String(i + 1).padStart(2, '0')}</span>
+                        <span className="signal-card__title">Anonymous listener</span>
                         <span className="signal-card__meta">{sharedSummary(match)}</span>
                       </span>
                       <span className="signal-card__go" aria-hidden="true">

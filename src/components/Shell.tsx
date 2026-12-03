@@ -8,23 +8,24 @@ export const DISCLAIMER =
 
 interface ShellProps {
   children: ReactNode;
+  /** Compatibility for existing route/loading callers; every screen now uses one dark theme. */
   theme?: 'paper' | 'room';
   /** Narrow reading column for forms and documents. */
   narrow?: boolean;
 }
 
-export function Shell({ children, theme = 'paper', narrow }: ShellProps) {
+export function Shell({ children, narrow }: ShellProps) {
   const { backend, session, me, unread, online } = useApp();
   const location = useLocation();
   const signedIn = Boolean(session);
   const hasProfile = Boolean(me?.profile);
 
   useEffect(() => {
-    document.documentElement.style.background = theme === 'room' ? '#121411' : '#f3efe5';
+    document.documentElement.style.background = '#121212';
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'room' ? '#121411' : '#F3EFE5');
-  }, [theme]);
+      ?.setAttribute('content', '#121212');
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -37,7 +38,7 @@ export function Shell({ children, theme = 'paper', narrow }: ShellProps) {
   }, [location.pathname, location.key]);
 
   return (
-    <div className="shell" data-theme={theme === 'room' ? 'room' : undefined}>
+    <div className={`shell ${signedIn && hasProfile ? 'shell--member' : ''}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>

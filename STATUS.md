@@ -80,3 +80,27 @@ Delegation record: backend drafted by Codex CLI in an isolated worktree and revi
 Not done, by design (needs founder approval, see HANDOFF.md): any external account, project, DNS, deployment, real email, repository push, post or payment. Read-only checks: Supabase CLI and Wrangler are not signed in; GitHub CLI is.
 
 Running locally at the time of writing: Supabase stack (`npm run db:stop` to stop) and the demo dev server on 127.0.0.1:5273.
+
+## Redesign checkpoint 2026-12-03 — Concept D identity / Concept E reveal
+
+Applied the founder's selected direction across the product: one dark theme; local Satoshi/General Sans; reusable two-record SVG artwork and wordmark/favicon; pill controls; responsive layouts and mobile tabs; compact landing; distinct honest waiting animation and all four states; session-only 3.8s orange match reveal; dark consent/safety dialogs; redrawn 1080×1920 share card with font loading before drawing/export. Existing account, music/import, consent, privacy, request/credit and error behavior remains in place. Legal wording is untouched. Full visible-copy/selector inventory and changed files: `docs/REDESIGN_CHANGES.md`.
+
+Actual checks in this redesign session:
+
+- `npx tsc -b`: failed only with TS5033/EPERM writing the app/node build-info caches under the shared `node_modules/.tmp`. Equivalent `npx tsc -p tsconfig.app.json --noEmit --incremental false` and `npx tsc -p tsconfig.node.json --noEmit --incremental false`: both passed, including the updated e2e files.
+- `npx eslint .`: passed, including the new reveal and reveal tests.
+- `npm test`: initially blocked by EPERM writing the bundled config under `node_modules/.vite-temp`; runner-only retry then hit the shared filesystem-module cache. Final command passed **44/44 tests** using the original configuration: set PowerShell `$env:VITEST_FS_MODULE_CACHE_PATH = 'dist-redesign-checks/fs-module-cache'`, then `npm test -- --configLoader runner --no-cache`.
+- `npx vite build --configLoader runner --mode demo --outDir dist-redesign-qa`: passed. Vite reports its >500kB chunk advisory (main JS about 576kB) and deprecation of the runner config loader. No package/config changes made for those advisories.
+- Offline Playwright: **38/38 passed** at 390×844 and 1440×900, running the existing demo journey, edge and real OCR specs plus the new reveal spec. The temporary fixture intercepts every browser request and fulfills only local build files, with the production CSP from `_headers`; all other URLs are aborted. No HTTP server is started and no network request is forwarded. Test-body copies change only their fixture/helper import paths; all original assertions remain intact.
+- The eight reveal checks cover auto completion, per-match session memory, Skip, Escape, click, unavailable storage, heading-focus restoration and reduced motion. Existing journeys skip only the decorative introduction.
+- Additional offline visual-state checks: **2/2 passed**, capturing the reveal, paused discovery, incomplete list and unsubscribe at both sizes, including no-overflow assertions.
+- Screenshot journey: **54 local PNG artifacts** in `test-results/redesign-screenshots/` (ignored QA output), with no reported page/console errors or horizontal overflow. Inspected mobile/desktop landing, waiting, match, forms/import, settings, share card and report dialog; inspected the staged orange reveal. Refinements from inspection: sharing/editor heading weight, settings button widths, sticky controls' bottom-tab clearance and screenshot scroll reset.
+- `git diff --check`: passed. Verified no diff in `src/lib/`, `supabase/`, `tests/`, `vite.config.ts`, `public/ocr`, `public/fonts`, `src/App.tsx`, package files or legal-page source.
+- Final touch-target pass also gives inline consent/legal/prose links 44px height. Rebuilt successfully, reran the 22 demo journey/edge checks (all passed), and recaptured the screenshot journey with no errors or overflow. Favicon and initial browser theme colour now use the new identity too.
+
+Verification limits / local environment:
+
+- The real Supabase journey and DB integration checks were not rerun: this session permits no server starts or network. No live-backend success is claimed for this redesign. Its selectors are updated for the reveal.
+- `public/ocr` was absent in this checkout. The initial extra OCR browser run consequently found no extracted artists. The protected directory was left untouched. For the successful offline OCR checks, the already-installed worker/core/language files were copied only into the disposable `dist-redesign-qa/ocr` output, using the same asset selection as the existing prebuild script. The normal existing npm prebuild remains responsible for generating application OCR assets outside this task.
+- Temporary offline fixtures/configs/caches are under ignored `dist-redesign-checks/`; build output is ignored `dist-redesign-qa/`. They contain synthetic data only.
+- No servers were started, dependencies installed, external sources contacted, private fixtures used, deployment performed or commit created. Earlier checkpoint server claims above describe earlier work, not this session.

@@ -28,7 +28,6 @@ export function ConceptHeader({ concept, screen }: { concept: ConceptId; screen:
       <Link className={`${prefix}__brand`} to={`/concepts/${concept}`} aria-label="Samewave home">
         samewave<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M4.2 19.8 19.8 4.2" stroke="currentColor" strokeWidth="3" /></svg>
       </Link>
-      <span className={`${prefix}__preview`}>Concept {concept.toUpperCase()} · Preview</span>
       {screen !== 'landing' && (
         <Link className={`${prefix}__back`} to={`/concepts/${concept}`}>Home</Link>
       )}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enterCode, fillMusic, fillProfile, musicSet, requestCode, saveMusic } from './steps';
+import { enterCode, fillMusic, fillProfile, musicSet, requestCode, saveMusic, skipMatchReveal } from './steps';
 
 // Real flow against the local Supabase stack: two synthetic users, real auth
 // emails captured by the local Mailpit, real RPCs, RLS and matching.
@@ -54,6 +54,7 @@ test('two real users: no match, match, request, acceptance, revoke', async ({ br
   await a.reload();
   await expect(a.getByRole('heading', { name: 'One listener is on your wavelength.' })).toBeVisible();
   await a.locator('.signal-card').click();
+  await skipMatchReveal(a);
   await expect(a.getByText('Anonymous listener')).toBeVisible();
   await expect(a.getByText(music.artists[2]!, { exact: true })).toBeVisible();
   await expect(a.getByText('nightbus')).toHaveCount(0);
@@ -67,6 +68,7 @@ test('two real users: no match, match, request, acceptance, revoke', async ({ br
   await b.reload();
   await expect(b.locator('.badge')).toBeVisible();
   await b.locator('.signal-card').click();
+  await skipMatchReveal(b);
   await expect(b.getByRole('heading', { name: 'This listener wants to connect.' })).toBeVisible();
   await expect(b.getByText('halflight')).toHaveCount(0);
   await b.getByLabel('My full top lists').check();

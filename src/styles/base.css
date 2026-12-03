@@ -1,29 +1,22 @@
-*,
+﻿*,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--paper);
-  overflow-x: clip;
+  background: var(--bg);
 }
-
 body {
   margin: 0;
+  min-width: 320px;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-text);
-  font-size: var(--step-0);
-  line-height: 1.5;
+  font: 400 var(--step-0)/1.5 var(--font-text);
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
 }
-
 h1,
 h2,
 h3,
@@ -37,29 +30,23 @@ dd {
   margin: 0;
   padding: 0;
 }
-
 fieldset {
   border: 0;
   min-width: 0;
 }
-
 ul[role='list'],
 ol[role='list'] {
   list-style: none;
 }
-
 img,
 svg {
   display: block;
   max-width: 100%;
 }
-
 a {
   color: inherit;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
 }
-
 button,
 input,
 select,
@@ -67,18 +54,60 @@ textarea {
   font: inherit;
   color: inherit;
 }
-
+button,
+a,
+input,
+select,
+textarea,
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+main,
+section,
+article,
+aside,
+header,
+footer,
+form,
+div {
+  min-width: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+p,
+dd,
+li {
+  overflow-wrap: anywhere;
+}
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline-offset: 4px;
 }
-
 ::selection {
-  background: var(--signal);
-  color: #fff;
+  background: var(--lavender);
+  color: #121212;
 }
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -87,106 +116,102 @@ textarea {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-/* Shared illustration parts */
-.signals {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.signals path {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.signals__a {
-  stroke: var(--fg);
-}
-.signals__b {
-  stroke: var(--accent);
-}
-.signals__axis {
-  stroke: var(--line-soft);
-  stroke-width: 1;
-  stroke-dasharray: 2 6;
-  vector-effect: non-scaling-stroke;
-}
-
-.dial__svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.dial__base,
-.dial__tick {
-  stroke: var(--fg-mute);
-  stroke-width: 1.25;
-}
-.dial__tick--major {
-  stroke: var(--fg);
-  stroke-width: 2;
-}
-.dial__label {
-  fill: var(--fg-mute);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  text-anchor: middle;
-}
-.dial__needle {
-  transition: transform 900ms var(--ease);
-}
-.dial__needle line {
-  stroke: var(--accent);
-  stroke-width: 3;
-}
-.dial__needle circle {
-  fill: var(--accent);
-}
-.dial__readout {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-mute);
-}
-
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
+  gap: 8px;
+  font: 900 28px/1 var(--font-display);
+  letter-spacing: -1.6px;
 }
 .wordmark__glyph {
-  width: 2.1rem;
+  width: 24px;
+  height: 24px;
+}
+.records {
+  display: block;
+  width: 100%;
   height: auto;
-  overflow: visible;
 }
-.wordmark__glyph path {
+.record__groove {
   fill: none;
-  stroke-width: 2.6;
-  stroke-linecap: round;
+  stroke: #121212;
+  stroke-width: 1.5;
+  opacity: 0.24;
 }
-.wordmark__glyph path:first-child {
-  stroke: currentColor;
+.record__label {
+  fill: #121212;
 }
-.wordmark__glyph path:last-child {
-  stroke: var(--accent);
+.record__hole {
+  fill: #fff;
 }
-
+.record--you {
+  fill: var(--lime);
+}
+.record--other {
+  fill: var(--lavender);
+}
+.record__star {
+  fill: var(--orange);
+  stroke: #121212;
+  stroke-width: 4;
+}
+.dial__svg {
+  width: 100%;
+  height: auto;
+}
+.dial__readout {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--fg-mute);
+  margin-top: 16px;
+}
+.dial--searching .record--you {
+  transform-origin: 230px 245px;
+  animation: record-spin 24s linear infinite;
+}
+.dial--searching .record--other {
+  fill: none;
+  stroke: var(--lavender);
+  stroke-width: 2;
+  animation: slot-drift 6s ease-in-out infinite;
+}
+.dial--searching .record--other .record__label,
+.dial--searching .record--other .record__hole {
+  fill: none;
+  stroke: var(--lavender);
+}
+.dial--searching .record--other .record__groove {
+  stroke: var(--lavender);
+  opacity: 0.35;
+}
+.dial--searching .record__star {
+  display: none;
+}
+.dial:not(.dial--searching):not(.dial--locked) .record--other {
+  opacity: 0.35;
+}
+@keyframes record-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes slot-drift {
+  0%,
+  100% {
+    transform: translate(16px, -12px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

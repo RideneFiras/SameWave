@@ -5,30 +5,66 @@ import { useApp } from '../state/AppContext';
 
 const W = 1080;
 const H = 1920;
-const PAPER = '#f3efe5';
-const INK = '#181a17';
-const SIGNAL = '#e84c25';
-const MUTE = '#5b5f55';
-const DISPLAY = "'Big Shoulders Display Variable', 'Arial Narrow', Impact, sans-serif";
-const MONO = "'DM Mono', ui-monospace, Consolas, monospace";
-const TEXT = "'Instrument Sans Variable', Helvetica, Arial, sans-serif";
+const INK = '#121212';
+const LIME = '#c7ff42';
+const LAVENDER = '#b7a1ff';
+const ORANGE = '#ff784e';
+const MUTE = '#b3b3b3';
+const DISPLAY = 'Satoshi, Arial, sans-serif';
+const TEXT = "'General Sans', Arial, sans-serif";
 
-function wave(ctx: CanvasRenderingContext2D, y: number, cycles: number, phase: number, colour: string) {
-  const left = 90;
-  const width = W - 180;
+function record(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  colour: string,
+  other = false,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = colour;
   ctx.beginPath();
-  for (let i = 0; i <= 160; i += 1) {
-    const t = i / 160;
-    const env = Math.sin(Math.PI * t) ** 0.8;
-    const py = y + Math.sin(t * cycles * Math.PI * 2 + phase) * 78 * env;
-    if (i === 0) ctx.moveTo(left, py);
-    else ctx.lineTo(left + t * width, py);
+  ctx.arc(0, 0, 235, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#12121240';
+  ctx.lineWidth = 2;
+  for (let r = 210; r >= 105; r -= 18) {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
   }
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(0, 0, 76, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = colour;
-  ctx.lineWidth = 9;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  if (other) {
+    ctx.moveTo(-24, -24);
+    ctx.lineTo(24, 24);
+    ctx.moveTo(24, -24);
+    ctx.lineTo(-24, 24);
+  } else {
+    ctx.moveTo(-32, 0);
+    ctx.lineTo(32, 0);
+    ctx.moveTo(0, -32);
+    ctx.lineTo(0, 32);
+  }
   ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+async function loadCardFonts() {
+  await Promise.all(
+    [`900 100px ${DISPLAY}`, `800 64px ${DISPLAY}`, `400 30px ${TEXT}`, `600 40px ${TEXT}`].map(
+      (f) => document.fonts.load(f),
+    ),
+  );
 }
 
 /** Draws text no wider than maxWidth by stepping the size down. */
@@ -48,79 +84,78 @@ function fitText(
     ctx.font = font(px);
   }
   let shown = text;
-  while (ctx.measureText(shown).width > maxWidth && shown.length > 4) shown = `${shown.slice(0, -2).trimEnd()}…`;
+  while (ctx.measureText(shown).width > maxWidth && shown.length > 4)
+    shown = `${shown.slice(0, -2).trimEnd()}…`;
   ctx.fillText(shown, x, y);
 }
 
 function draw(canvas: HTMLCanvasElement, artists: string[], host: string) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = INK;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-
-  // Masthead
-  ctx.fillStyle = INK;
-  ctx.font = `800 54px ${DISPLAY}`;
-  ctx.fillText('SAMEWAVE', 90, 150);
-  ctx.font = `400 28px ${MONO}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff';
+  ctx.font = `900 56px ${DISPLAY}`;
+  ctx.fillText('samewave', 80, 144);
+  ctx.font = `500 26px ${TEXT}`;
   ctx.fillStyle = MUTE;
   ctx.textAlign = 'right';
-  ctx.fillText('LISTENER CARD', W - 90, 148);
+  ctx.fillText('LISTENER CARD', W - 80, 140);
   ctx.textAlign = 'left';
-  ctx.fillStyle = INK;
-  ctx.fillRect(90, 184, W - 180, 4);
+  ctx.fillStyle = '#fff';
+  ['Different lives.', 'Same soundtrack.'].forEach((line, i) =>
+    fitText(ctx, line, 72, 344 + i * 130, W - 144, 122, (px) => `900 ${px}px ${DISPLAY}`),
+  );
 
-  // Headline
-  const head = artists.length
-    ? ['WHO ELSE', 'HAD THIS', 'YEAR?']
-    : ['SOMEONE', 'SHARES MY', 'SOUNDTRACK.'];
-  ctx.font = `900 196px ${DISPLAY}`;
-  head.forEach((line, i) => {
-    ctx.fillStyle = i === head.length - 1 ? SIGNAL : INK;
-    fitText(ctx, line, 84, 400 + i * 172, W - 170, 196, (px) => `900 ${px}px ${DISPLAY}`);
-  });
+  record(ctx, 320, 770, LIME);
+  record(ctx, 754, 732, LAVENDER, true);
+  ctx.save();
+  ctx.translate(548, 754);
+  ctx.rotate(0.15);
+  ctx.fillStyle = ORANGE;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i += 1) {
+    const angle = (i * Math.PI) / 8;
+    const r = i % 2 ? 28 : 64;
+    if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 
   if (artists.length) {
     ctx.fillStyle = MUTE;
-    ctx.font = `400 30px ${MONO}`;
-    ctx.fillText('MY TOP ARTISTS', 90, 900);
-    ctx.fillStyle = INK;
-    ctx.fillRect(90, 924, W - 180, 2);
+    ctx.font = `500 28px ${TEXT}`;
+    ctx.fillText('MY TOP ARTISTS', 80, 1080);
     artists.slice(0, 5).forEach((name, i) => {
-      const y = 1010 + i * 96;
-      ctx.fillStyle = SIGNAL;
-      ctx.font = `500 34px ${MONO}`;
-      ctx.fillText(`0${i + 1}`, 90, y);
-      ctx.fillStyle = INK;
-      fitText(ctx, name.toUpperCase(), 190, y + 4, W - 280, 72, (px) => `800 ${px}px ${DISPLAY}`);
-      ctx.fillStyle = '#cfc8b6';
-      ctx.fillRect(90, y + 28, W - 180, 2);
+      const y = 1190 + i * 96;
+      ctx.fillStyle = MUTE;
+      ctx.font = `500 28px ${TEXT}`;
+      ctx.fillText(`0${i + 1}`, 80, y);
+      ctx.fillStyle = '#fff';
+      fitText(ctx, name, 158, y, W - 238, 58, (px) => `800 ${px}px ${DISPLAY}`);
     });
   } else {
-    ctx.fillStyle = INK;
-    ctx.font = `500 46px ${TEXT}`;
-    ['I added my year in music.', 'Now waiting for the listener', 'who had the same one.'].forEach((line, i) =>
-      ctx.fillText(line, 90, 960 + i * 66),
+    ctx.fillStyle = '#fff';
+    ctx.font = `600 48px ${TEXT}`;
+    ['I added my year in music.', 'Now waiting for the listener', 'who had the same one.'].forEach(
+      (line, i) => ctx.fillText(line, 80, 1200 + i * 72),
     );
   }
-
-  // Two signals, nearly in phase
-  wave(ctx, 1590, 4.4, 0.5, SIGNAL);
-  wave(ctx, 1566, 4, 0, INK);
-
-  // Footer
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(0, 1712, W, H - 1712);
   ctx.fillStyle = INK;
-  ctx.fillRect(90, 1728, W - 180, 4);
-  ctx.font = `600 40px ${TEXT}`;
-  ctx.fillText('Add yours. See who matches.', 90, 1798);
-  ctx.font = `400 30px ${MONO}`;
-  ctx.fillStyle = MUTE;
-  ctx.fillText(host, 90, 1848);
-  ctx.textAlign = 'right';
-  ctx.font = `400 22px ${MONO}`;
-  ctx.fillText('Independent. Not affiliated with Spotify.', W - 90, 1848);
-  ctx.textAlign = 'left';
+  ctx.font = `800 50px ${DISPLAY}`;
+  ctx.fillText('Add yours. See who matches.', 80, 1792);
+  fitText(ctx, host, 80, 1848, W - 160, 30, (px) => `600 ${px}px ${TEXT}`);
+  ctx.font = `400 24px ${TEXT}`;
+  ctx.fillText('Independent. Not affiliated with Spotify.', 80, 1896);
 }
 
 export default function Card() {
@@ -143,8 +178,7 @@ export default function Card() {
     let active = true;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const fonts = [`900 100px ${DISPLAY}`, `800 100px ${DISPLAY}`, `400 30px ${MONO}`, `500 30px ${MONO}`, `600 40px ${TEXT}`];
-    Promise.all(fonts.map((f) => document.fonts.load(f)))
+    loadCardFonts()
       .catch(() => undefined)
       .then(() => {
         if (active) draw(canvas, artists, window.location.host);
@@ -161,7 +195,9 @@ export default function Card() {
     void backend.trackEvent('share').catch(() => undefined);
   }
 
-  function toBlob(): Promise<Blob | null> {
+  async function toBlob(): Promise<Blob | null> {
+    await loadCardFonts().catch(() => undefined);
+    if (canvasRef.current) draw(canvasRef.current, artists, window.location.host);
     return new Promise((resolve) => {
       const canvas = canvasRef.current;
       if (!canvas) return resolve(null);
@@ -266,8 +302,8 @@ export default function Card() {
             role="img"
             aria-label={
               artists.length
-                ? `Share card. Who else had this year? My top artists: ${artists.join(', ')}.`
-                : 'Share card. Someone shares my soundtrack.'
+                ? `Share card. Different lives. Same soundtrack. My top artists: ${artists.join(', ')}.`
+                : 'Share card. Different lives. Same soundtrack.'
             }
           />
           <figcaption>1080 × 1920, sized for stories.</figcaption>

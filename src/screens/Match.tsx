@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Shell } from '../components/Shell';
+import { MatchReveal } from '../components/MatchReveal';
 import { TwoSignals } from '../components/Signals';
 import { Button, Dialog, ErrorState, Kicker, Loading, Notice } from '../components/ui';
 import type { ConnectionView, MatchView, ReportReason, ShareField } from '../lib/contracts';
@@ -229,6 +230,7 @@ export function Match() {
 
   return (
     <Shell theme="room">
+      <MatchReveal key={match.matchId} match={match} />
       <article className="match">
         <header className="match__head">
           <p className="match__back">
@@ -247,7 +249,7 @@ export function Match() {
             <TwoSignals
               resonance={match.score / 100}
               animateIn
-              title={`Two waveforms, ${match.score} percent aligned`}
+              title="Two records meeting through music"
             />
           </div>
         </header>
