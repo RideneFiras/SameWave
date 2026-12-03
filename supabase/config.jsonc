@@ -5,6 +5,20 @@
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
   "project_id": "samewave",
+  // Hosted project overrides, applied by `supabase config push`.
+  "remotes": {
+    "production": {
+      "project_id": "dgeutoceojqqsyshklsl",
+      "auth": {
+        "site_url": "https://samewave-bkh.pages.dev",
+        "additional_redirect_urls": ["https://samewave-bkh.pages.dev/auth/callback"],
+        // Local tests loosen these; production keeps the hosted defaults.
+        "rate_limit": { "sign_in_sign_ups": 30, "token_verifications": 30 },
+        "email": { "max_frequency": "1m0s" }
+      },
+      "storage": { "vector": { "enabled": false } }
+    }
+  },
 
   "api": {
     "enabled": true,

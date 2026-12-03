@@ -1,6 +1,6 @@
 # Deployment
 
-Nothing has been deployed. No external resource has been created. Every step below changes something outside this machine and needs the founder's go-ahead (see HANDOFF.md). Target: Supabase (database, auth, Edge Function) + Cloudflare Pages (static site) + Resend (email), all on free tiers.
+Steps 1 and 4 were carried out on 2026-12-03 (see STATUS.md); steps 2, 3, 5 and 6 are open. Every step below changes something outside this machine and needs the founder's go-ahead (see HANDOFF.md). Target: Supabase (database, auth, Edge Function) + Cloudflare Pages (static site) + Resend (email), all on free tiers.
 
 Free-tier limits that matter (read 2026-12-02, sources in `docs/research/infrastructure-and-legal.md`): Supabase 500 MB database, 50,000 monthly users, project pauses after one week without activity, no automatic backups. Resend 100 emails/day, 3,000/month. Supabase custom SMTP starts at 30 auth emails/hour: this is the ceiling on sign-ups per hour at launch.
 
@@ -78,7 +78,7 @@ VITE_CONTACT_EMAIL=<public contact address>
 
 npm run build            # writes dist/, including dist/_headers with a CSP that allows only this Supabase project
 npx wrangler login
-npx wrangler pages project create samewave --production-branch main
+npx wrangler pages project create samewave --production-branch main --force   # --force = classic Pages; needed once
 npx wrangler pages deploy dist --project-name samewave
 ```
 
