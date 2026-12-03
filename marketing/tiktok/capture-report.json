@@ -1,0 +1,68 @@
+{
+  "source": "http://127.0.0.1:5273",
+  "shots": [
+    {
+      "name": "landing",
+      "start": 2.2795803,
+      "duration": 3
+    },
+    {
+      "name": "tap-find-my-music-twin",
+      "start": 5.2936326,
+      "duration": 0.2
+    },
+    {
+      "name": "quick-sign-in",
+      "start": 5.6757154,
+      "duration": 0.6
+    },
+    {
+      "name": "filled-top-five",
+      "start": 7.1720954,
+      "duration": 3.2
+    },
+    {
+      "name": "searching",
+      "start": 10.901582499999998,
+      "duration": 3
+    },
+    {
+      "name": "full-unskipped-reveal",
+      "start": 13.9667616,
+      "duration": 5
+    },
+    {
+      "name": "shared-music",
+      "start": 19.191325099999997,
+      "duration": 1.7
+    },
+    {
+      "name": "share-my-match-preview",
+      "start": 21.2733939,
+      "duration": 2.3
+    },
+    {
+      "name": "end-card",
+      "start": 23.5826477,
+      "duration": 3
+    }
+  ],
+  "offset": -0.19361240000000013,
+  "info": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 1920,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1"
+      }
+    ],
+    "format": {
+      "duration": "22.000000"
+    }
+  },
+  "pageErrors": []
+}

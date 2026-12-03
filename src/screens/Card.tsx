@@ -12,6 +12,12 @@ import {
 } from '../components/ui';
 import { useApp, useLoad } from '../state/AppContext';
 
+/** The address printed on shared images. Local and preview hosts fall back to the public site. */
+function publicHost() {
+  const host = window.location.host;
+  return /^(localhost|127\.|\[::1\])|\.getsamewave\.pages\.dev$/.test(host) ? 'getsamewave.pages.dev' : host;
+}
+
 const W = 1080;
 const H = 1920;
 const INK = '#121212';
@@ -317,7 +323,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
         draw(
           canvas,
           Array.isArray(content) ? content : [],
-          window.location.host,
+          publicHost(),
           Array.isArray(content) ? undefined : content,
         );
         canvas.toBlob((next) => {
@@ -468,7 +474,7 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
             data-ready={ready && Boolean(blob)}
             aria-label={
               story
-                ? `I found my music twin. ${story.score}% same soundtrack.${story.artists.length ? ` We both have ${story.artists.join(', ')} on repeat.` : ''} Find yours on samewave. ${window.location.host}.`
+                ? `I found my music twin. ${story.score}% same soundtrack.${story.artists.length ? ` We both have ${story.artists.join(', ')} on repeat.` : ''} Find yours on samewave. ${publicHost()}.`
                 : artists.length
                   ? `Share card. Different lives. Same soundtrack. My top artists: ${artists.join(', ')}.`
                   : 'Share card. Different lives. Same soundtrack.'
