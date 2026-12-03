@@ -354,10 +354,10 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
       ? `https://x.com/intent/post?${new URLSearchParams({ text: body, url: link })}`
       : `https://wa.me/?${new URLSearchParams({ text })}`;
   const howTo = {
-    x: 'X: we open the post for you; attach the image you downloaded.',
+    x: 'X: we open the post and save the image; tap the photo icon in X to attach it.',
     instagram: 'Instagram: download, add to your story, add a Link sticker with the address.',
     tiktok: 'TikTok: download, post as a photo, paste the caption.',
-    whatsapp: 'WhatsApp: open your chat, then attach the image you downloaded.',
+    whatsapp: 'WhatsApp: we open the message and save the image; attach it in the chat.',
     share: 'Share the image and caption, or copy the caption to post anywhere.',
   }[platform];
 
@@ -517,7 +517,11 @@ function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }
                 href={externalUrl}
                 target="_blank"
                 rel="noopener"
-                onClick={count}
+                onClick={() => {
+                  // X and WhatsApp links can only carry text, so save the picture to attach.
+                  if (blob) download();
+                  else count();
+                }}
               >
                 {platform === 'x' ? 'Post on X' : 'Send on WhatsApp'}
               </a>
