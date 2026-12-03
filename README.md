@@ -1,130 +1,165 @@
+<div align="center">
+
+<img src="docs/images/banner.png" alt="Samewave: different lives, same soundtrack" width="100%" />
+
 # Samewave
 
-**Find the listener whose year in music sounded like yours.**
+**Find everyone who listens like you.**
 
-## What it is
+Add your top artists, songs and genres from Wrapped. Samewave matches you with listeners whose taste is close, shows you exactly what you share, and only reveals who anyone is when both people say yes.
 
-Samewave is a small web app for the weeks after Spotify Wrapped. You enter your top artists, songs and genres, and it compares them with everyone else's lists. When someone lands close to you, you both see an anonymous match: a score and the music you have in common. Names and social handles appear only after both people agree, and each person chooses exactly what to show.
+[**getsamewave.pages.dev**](https://getsamewave.pages.dev) · Free · No Spotify login · 18+
 
-## Why it exists
+![React](https://img.shields.io/badge/React_19-121212?style=flat-square&logo=react&logoColor=C7FF42)
+![TypeScript](https://img.shields.io/badge/TypeScript-121212?style=flat-square&logo=typescript&logoColor=B7A1FF)
+![Supabase](https://img.shields.io/badge/Supabase-121212?style=flat-square&logo=supabase&logoColor=C7FF42)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-121212?style=flat-square&logo=cloudflare&logoColor=FF784E)
+![Playwright](https://img.shields.io/badge/Tested_with_Playwright-121212?style=flat-square&logo=playwright&logoColor=C7FF42)
 
-Every December millions of people post their Wrapped, and the most common reaction is "who else listens to this?". Wrapped 2026 added an "Audio Twin" card that tells you someone out there listened like you, but gives you no way to actually meet a person with your taste. Comment threads and group chats fill up with people comparing lists by hand.
+</div>
 
-Samewave is the missing step: an honest, opt-in way to find a listener who is close to you and say hello.
+---
 
-- **Honest.** If nobody is close yet, it says so. No invented activity, no fake counters.
-- **Private.** No Spotify login, no API access, no listening history. Screenshots are read on your device and never uploaded.
-- **Mutual.** Nobody learns who you are unless you both accept, and you can stop sharing at any time.
+## The idea
 
-Independent project. Not affiliated with, sponsored by or endorsed by Spotify. It does not identify anyone's official Audio Twin; it finds listeners with similar lists among the people who joined Samewave.
+Every December millions of people post their Wrapped, and the first question is always the same: *who else listens to this?*
+
+Wrapped 2026 added an "Audio Twin" card: somewhere there is one listener whose year sounded like yours, and you will never know who. Within hours, a wave of "find my Audio Twin" sites appeared. They all work the same way: you post clues from your card and hope that one specific person, out of hundreds of millions, signs up on the same site you picked.
+
+Samewave takes the other road. **You don't need your one twin.** Add your top 5 and you are matched with *everyone* whose taste is close: a score, the artists and songs you share, and a choice to connect. Several matches instead of one long shot.
 
 ## How it works
 
-1. **Bring your lists.** Type your top five artists, songs and genres, or drop in your own Wrapped screenshots. You review every line before saving.
-2. **Wait.** Every time anyone saves a list it is compared with yours. You get an alert when someone lands close, if you ask for one.
-3. **Agree, then connect.** Send a request to an anonymous match. If they accept, each of you reveals only what you picked: a nickname and, optionally, a social handle. Either side can stop sharing, block or report.
+<div align="center">
+<img src="docs/images/flow.png" alt="Three phone screens: the match score, the inbox after both said yes, and the shareable story card" width="100%" />
+</div>
 
-Screenshots of the final design will be added here once it is approved.
+1. **Bring your top 5.** Type your artists, songs and genres, or drop in your Wrapped screenshots. They are read *on your phone* and never uploaded. You check every line before saving.
+2. **Get matched.** Every new listener is compared with everyone else. When someone lands close, you see an anonymous match: a score out of 100 and exactly what you have in common. A phone notification tells you the moment it happens.
+3. **Say yes, both of you.** Ask to connect and choose what to reveal: a nickname, a social handle, or both. Nothing is shown until the other person accepts, and either of you can stop sharing at any time.
+4. **Share the moment.** One tap makes an "I found my music twin" story for Instagram, TikTok, X or WhatsApp, tagged `#samewavematch`.
 
-## What is in the product
+## Screens
 
-| Area | Details |
-| --- | --- |
-| Accounts | Sign-in by emailed six-digit code, adults only, explicit consent for discovery and for email alerts |
-| Lists | Manual entry with ranks, on-device screenshot import (Tesseract.js, self-hosted), edit any time |
-| Matching | Rank-weighted overlap across artists, songs and genres, computed in Postgres and mirrored in TypeScript, verified against shared fixtures |
-| Connections | Request, accept or decline, per-connection sharing choices, revoke, 5 free connections with fair holds and releases |
-| Safety | Block, report, row-level security on every table, identities released only by a mutual grant |
-| Notifications | In-app inbox, opt-in email alerts with dedupe and one-click unsubscribe |
-| Your data | Export as JSON, delete account immediately, pause discovery |
-| Sharing | A share card (image, text, tagged link) that shows your music and never your matches |
-| Founder tools | Aggregate funnel at `/admin`, restricted to admin accounts |
-| Legal | In-app privacy notice and terms (drafts awaiting a lawyer), non-affiliation notice on every page and email, [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) |
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/final/01-landing-mobile.png" width="200" /><br /><sub>Landing</sub></td>
+    <td align="center"><img src="docs/screenshots/final/06-music-filled-mobile.png" width="200" /><br /><sub>Your top 5</sub></td>
+    <td align="center"><img src="docs/screenshots/final/07-waiting-searching-mobile.png" width="200" /><br /><sub>Searching</sub></td>
+    <td align="center"><img src="docs/screenshots/final/09-match-new-mobile.png" width="200" /><br /><sub>The match reveal</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/final/10-match-pending-mobile.png" width="200" /><br /><sub>Ask to connect</sub></td>
+    <td align="center"><img src="docs/screenshots/final/13-inbox-mobile.png" width="200" /><br /><sub>Requests and connections</sub></td>
+    <td align="center"><img src="docs/screenshots/final/09-match-story-export-mobile.png" width="200" /><br /><sub>Story card</sub></td>
+    <td align="center"><img src="docs/screenshots/final/15-settings-mobile.png" width="200" /><br /><sub>Settings and your data</sub></td>
+  </tr>
+</table>
+
+<sub>All names and lists in the screenshots are invented.</sub>
+
+## What makes it different
+
+| | Audio Twin finder sites | Samewave |
+| --- | --- | --- |
+| Who you can match with | One assigned person, if they find the same site | Everyone whose taste is close |
+| What you need | Your Audio Twin card | Any top 5 (Wrapped screenshots optional) |
+| What you see | A guess from city, age and star sign | A score and the exact artists, songs and genres you share |
+| Identity | Varies | Hidden until both accept, revocable any time |
+| Screenshots | Often uploaded | Read on your device, never uploaded |
+
+## Privacy by design
+
+- **No Spotify login, no API, no listening history.** Samewave only knows the list you type.
+- **On-device screenshot reading** with a self-hosted OCR engine. A browser test fails the build if an import ever contacts another server.
+- **Row-level security on every table.** Other listeners' ids never reach the browser; identities are released only by a mutual, revocable grant.
+- **No ads, no trackers, no third-party analytics.** Visits are counted as anonymous totals, with bots filtered out.
+- **Your data, your call.** Export everything as JSON or delete your account instantly from settings.
 
 ## Built with
 
-React 19, TypeScript, Vite, plain CSS with design tokens, Supabase (Postgres, Auth, Edge Functions), Tesseract.js for on-device OCR, Vitest and Playwright. Designed to run on the free tiers of Supabase, Cloudflare Pages and Resend.
+| Layer | Stack |
+| --- | --- |
+| App | React 19, TypeScript, Vite, React Router, Motion, plain CSS design tokens, Satoshi and General Sans |
+| Backend | Supabase: Postgres 17 with row-level security, Auth (Google), Edge Functions, pg_cron |
+| Matching | Rank-weighted overlap in SQL, mirrored in TypeScript and checked against shared fixtures |
+| Screenshot import | Tesseract.js, self-hosted, runs entirely in the browser |
+| Notifications | Web Push (VAPID) via an Edge Function, installable as a home-screen app |
+| Hosting | Cloudflare Pages with a strict Content-Security-Policy |
+| Tests | Vitest (unit and database), Playwright (desktop and 390 px phone) |
 
-A strict Content-Security-Policy lets the browser talk only to the site and its own Supabase project, a browser test fails if a screenshot import contacts any other origin, and the service key never reaches the frontend.
+```mermaid
+flowchart LR
+  U[Phone or browser] -->|lists, requests| P[Cloudflare Pages<br/>React app]
+  P -->|publishable key + RLS| S[(Supabase Postgres)]
+  S -->|on save| M[SQL matcher]
+  M -->|new match| Q[Notification queue]
+  C[pg_cron, every minute] --> F[Edge Function send-push]
+  F --> Q
+  F -->|Web Push| U
+```
 
-## Status
+## Run it locally
 
-The product is complete and tested end to end on a local stack. It is not deployed yet: hosting, email sending and the legal sign-off need the founder. See [HANDOFF.md](HANDOFF.md).
-
-## Run it
-
-Requirements: Node 22+ and, for the real backend, Docker.
+Requirements: Node 22+, and Docker for the real backend.
 
 ```bash
 npm install
+npm run dev:demo        # http://127.0.0.1:5273, invented listeners, nothing leaves the browser
 ```
 
-**Demo mode** (no backend, invented listeners, data stays in the browser):
+Sign in with any address and any six digits; a "Demo controls" panel lets you play the other listeners.
+
+With the real backend (Supabase in Docker):
 
 ```bash
-npm run dev:demo          # http://127.0.0.1:5273
+npm run db:start                     # Postgres, Auth, Mailpit
+cp .env.example .env.local           # paste PUBLISHABLE_KEY from: npx supabase status -o env
+npm run dev
 ```
 
-Sign in with any address and any six digits. A "Demo controls" panel lets you play the other listeners.
+## Tests
 
-**Real local backend** (Supabase in Docker: Postgres, Auth, Mailpit):
-
-```bash
-npm run db:start                      # first run downloads images
-cp .env.example .env.local            # then paste PUBLISHABLE_KEY from: npx supabase status -o env
-npm run dev                           # http://127.0.0.1:5273
-```
-
-Sign-in emails are captured locally at http://127.0.0.1:54324 and are never sent. Open two browser profiles to act as two listeners. `npm run db:reset` wipes and rebuilds the database.
-
-Without `.env.local` and without demo mode the app shows a "not configured" page. It never falls back to invented data silently.
-
-## Test it
-
-| Command | What it covers | Last result (2026-12-02) |
-| --- | --- | --- |
-| `npm run typecheck` | TypeScript, strict | clean |
-| `npm run lint` | ESLint | clean |
-| `npm test` | Matching, normalisation, import parser (unit) | 44 passed |
-| `npm run test:integration` | SQL, RLS, RPCs, credits, concurrency, outbox, Edge Function against local Supabase | 19 passed |
-| `npm run test:e2e:demo` | Browser journeys on the production demo build, desktop and 390 px, including the real on-device screenshot reader, under the production Content-Security-Policy | 17 passed |
-| `npm run test:e2e:real` | Two real users on local Supabase: sign-up by emailed code, no match, match, request, acceptance, revoke, admin refusal, deletion | 1 passed |
-| `npx supabase db advisors --type security` | Supabase security advisor | no issues |
-| `npm audit` | Dependencies | 0 vulnerabilities |
-
-`npm run test:e2e` runs both browser suites in sequence. `npm run screenshots` (with `npm run dev:demo` running) regenerates `docs/screenshots/final/`. `npm run fixtures` regenerates the synthetic test cards.
-
-## Layout
-
-```
-src/lib/contracts.ts        Types shared by the UI and both backends
-src/lib/matching.ts         Reference scoring (mirrored in SQL, checked by shared fixtures)
-src/lib/import/             On-device screenshot reader (OCR, parser, merge)
-src/lib/backend/            demo.ts (localStorage) and supabase.ts behind one interface
-src/screens/, components/   UI
-supabase/migrations/        Schema, RLS, matching worker, credits, outbox
-supabase/functions/         send-notifications (email outbox worker)
-tests/, e2e/                Unit, integration and browser tests
-docs/                       Research notes and screenshots
-```
-
-## Documents
-
-| File | Purpose |
+| Command | Covers |
 | --- | --- |
-| [HANDOFF.md](HANDOFF.md) | Founder checklist: approvals, accounts, decisions |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Step-by-step production setup |
-| [OPERATIONS.md](OPERATIONS.md) | Running it: moderation, monitoring, incidents |
-| [MATCHING_ALGORITHM.md](MATCHING_ALGORITHM.md) | How scores are computed and why |
-| [WRAPPED_IMPORT_RESULTS.md](WRAPPED_IMPORT_RESULTS.md) | What the screenshot reader can and cannot do |
-| [DESIGN_DECISION.md](DESIGN_DECISION.md) | Three concepts, the choice, refinements |
-| [LAUNCH_PLAN.md](LAUNCH_PLAN.md), [MARKETING_CONTENT.md](MARKETING_CONTENT.md) | Launch sequence and ready-to-edit drafts |
-| [MONETIZATION.md](MONETIZATION.md) | Plan for paid connections (not built) |
-| [LEGAL_CHECKLIST.md](LEGAL_CHECKLIST.md) | Open legal items with sources |
-| [CONTRACTS.md](CONTRACTS.md) | Backend contract: tables, RPCs, rules |
-| [STATUS.md](STATUS.md) | Build log |
-| [docs/spec/](docs/spec/) | The original brief the product was built from: product, design, architecture, privacy, infrastructure, launch |
+| `npm run typecheck` · `npm run lint` | Strict TypeScript, ESLint |
+| `npm test` | Matching, normalisation, screenshot parser (44 tests) |
+| `npm run test:integration` | SQL, row-level security, matching, connections, analytics, notifications against local Supabase (22 tests) |
+| `npm run test:e2e:demo` | Full browser journeys on the production build, desktop and phone, under the production CSP (21 tests) |
+| `node scripts/simulate.mjs --users 400` | Matching simulation: 400 synthetic listeners through the real API, reports coverage, scores and speed |
 
-## License
+## Project structure
 
-All rights reserved. No license is granted to copy, modify or redistribute this code.
+```
+src/
+  screens/        One file per screen (landing, sign-in, matches, share, admin, legal...)
+  components/     Shared UI, the record artwork, the match reveal, notifications prompt
+  lib/            Contracts, matching, screenshot import, backends (Supabase and demo), push
+  styles/         Design tokens and styles
+supabase/
+  migrations/     Schema, RLS, matching worker, connections, analytics, push
+  functions/      send-notifications (email), send-push (web push)
+tests/            Unit and database tests, synthetic fixtures
+e2e/              Playwright browser journeys
+scripts/          Screenshots, simulation, fixtures, video tooling
+public/           Icons, manifest, service worker, OCR engine, fonts
+docs/             Everything else (below)
+marketing/        Launch images, reel and captions
+```
+
+## Documentation
+
+| | |
+| --- | --- |
+| **Product** | [Matching algorithm](docs/product/MATCHING_ALGORITHM.md) · [Screenshot import results](docs/product/WRAPPED_IMPORT_RESULTS.md) · [Backend contract](docs/product/CONTRACTS.md) |
+| **Design** | [Design decision](docs/design/DESIGN_DECISION.md) · [Design system](docs/spec/DESIGN.md) · [Redesign changes](docs/design/REDESIGN_CHANGES.md) |
+| **Operations** | [Deployment](docs/operations/DEPLOYMENT.md) · [Operations and moderation](docs/operations/OPERATIONS.md) · [Founder handoff](docs/operations/HANDOFF.md) · [Build log](STATUS.md) |
+| **Business** | [Legal checklist](docs/business/LEGAL_CHECKLIST.md) · [Monetisation](docs/business/MONETIZATION.md) |
+| **Launch** | [Launch plan](docs/launch/LAUNCH_PLAN.md) · [Tonight's checklist](docs/launch/TONIGHT.md) · [Marketing drafts](docs/launch/MARKETING_CONTENT.md) |
+| **Original brief** | [docs/spec](docs/spec/) |
+
+---
+
+<div align="center">
+<sub>Samewave is an independent project by Firas Ridene. It is not affiliated with, sponsored by or endorsed by Spotify. Spotify and Wrapped are trademarks of Spotify AB.<br />All rights reserved. Fonts: Satoshi and General Sans by the Indian Type Foundry, used under the ITF Free Font License.</sub>
+</div>
