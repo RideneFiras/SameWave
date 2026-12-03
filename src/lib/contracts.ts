@@ -167,6 +167,56 @@ export interface FunnelReport {
   daily: { day: string; event: FunnelEvent; count: number }[];
 }
 
+/** Where a visit came from. All fields are coarse buckets; nothing identifies a person. */
+export interface VisitInfo {
+  source: string;
+  medium: string;
+  campaign: string;
+  device: 'phone' | 'tablet' | 'desktop';
+  /** IANA time zone such as Europe/Paris, used as a rough region. */
+  region: string;
+}
+
+export interface NamedCount {
+  name: string;
+  visits: number;
+}
+
+export interface AdminOverview {
+  generatedAt: string;
+  days: number;
+  totals: {
+    visits: number;
+    visitsPrevious: number;
+    signups: number;
+    shares: number;
+    accounts: number;
+    profiles: number;
+    searchable: number;
+    withMatch: number;
+    matches: number;
+    requests: number;
+    connections: number;
+    openReports: number;
+  };
+  daily: { day: string; visits: number; signups: number }[];
+  sources: NamedCount[];
+  campaigns: NamedCount[];
+  devices: NamedCount[];
+  regions: NamedCount[];
+}
+
+export interface AdminReport {
+  id: string;
+  createdAt: string;
+  reason: ReportReason;
+  details: string;
+  /** Short stable reference to the reported account, never its id. */
+  reportedRef: string | null;
+  reportedGone: boolean;
+  reportsAgainst: number;
+}
+
 export type ErrorCode =
   | 'not_authenticated'
   | 'profile_incomplete'
@@ -238,4 +288,9 @@ export interface Backend {
 
   trackEvent(event: 'visit' | 'share'): Promise<void>;
   adminFunnel(): Promise<FunnelReport>;
+  /** Counts one human visit. Callers filter bots and count once per browser session. */
+  trackVisit(visit: VisitInfo): Promise<void>;
+  adminOverview(days: number): Promise<AdminOverview>;
+  adminReports(): Promise<AdminReport[]>;
+  adminResolveReport(id: string, action: 'dismiss' | 'pause'): Promise<void>;
 }

@@ -13,6 +13,9 @@ import {
   type Entitlement,
   type FunnelEvent,
   type FunnelReport,
+  type AdminOverview,
+  type AdminReport,
+  type VisitInfo,
   type MatchEvidence,
   type MatchView,
   type Me,
@@ -83,6 +86,7 @@ interface DemoState {
   blocked: string[];
   notifications: NotificationView[];
   funnel: Partial<Record<FunnelEvent, number>>;
+  traffic?: Record<string, number>;
   clockOffset: number;
   seq: number;
 }
@@ -580,6 +584,68 @@ export class DemoBackend implements Backend {
       medianHoursToFirstMatch: null,
       daily: events.filter((e) => totals[e] > 0).map((event) => ({ day: today, event, count: totals[event] })),
     };
+  }
+
+  async trackVisit(visit: VisitInfo) {
+    const key = `${visit.source}|${visit.campaign}|${visit.device}|${visit.region}`;
+    this.state.traffic = { ...(this.state.traffic ?? {}), [key]: ((this.state.traffic ?? {})[key] ?? 0) + 1 };
+    this.bump('visit');
+    this.save();
+  }
+
+  async adminOverview(days: number): Promise<AdminOverview> {
+    const span = Math.min(Math.max(Math.round(days) || 30, 1), 365);
+    const traffic = Object.entries(this.state.traffic ?? {});
+    const group = (pick: (parts: string[]) => string, filter: (parts: string[]) => boolean = () => true) => {
+      const totals = new Map<string, number>();
+      for (const [key, n] of traffic) {
+        const parts = key.split('|');
+        if (filter(parts)) totals.set(pick(parts), (totals.get(pick(parts)) ?? 0) + n);
+      }
+      return [...totals].map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits);
+    };
+    const visits = traffic.reduce((sum, [, n]) => sum + n, 0);
+    const signups = this.state.funnel.signup ?? 0;
+    const today = new Date(this.iso());
+    const daily = Array.from({ length: span }, (_, i) => {
+      const d = new Date(today);
+      d.setUTCDate(d.getUTCDate() - (span - 1 - i));
+      const last = i === span - 1;
+      return { day: d.toISOString().slice(0, 10), visits: last ? visits : 0, signups: last ? signups : 0 };
+    });
+    const visible = this.state.matches.filter((m) => m.score >= THRESHOLDS.dashboard).length;
+    return {
+      generatedAt: this.iso(),
+      days: span,
+      totals: {
+        visits,
+        visitsPrevious: 0,
+        signups,
+        shares: this.state.funnel.share ?? 0,
+        accounts: this.state.session ? 1 : 0,
+        profiles: this.state.profile ? 1 : 0,
+        searchable: this.searchable() ? 1 : 0,
+        withMatch: visible > 0 ? 1 : 0,
+        matches: visible,
+        requests: this.state.funnel.request_sent ?? 0,
+        connections: this.state.funnel.request_accepted ?? 0,
+        openReports: 0,
+      },
+      daily,
+      sources: group((p) => p[0]!).slice(0, 10),
+      campaigns: group((p) => `${p[0]} / ${p[1]}`, (p) => p[1] !== '').slice(0, 10),
+      devices: group((p) => p[2]!),
+      regions: group((p) => p[3]!).slice(0, 12),
+    };
+  }
+
+  async adminReports(): Promise<AdminReport[]> {
+    // Demo: reports are not stored, so the queue is always empty.
+    return [];
+  }
+
+  async adminResolveReport() {
+    throw new BackendError('not_available');
   }
 
   // ── Demo controls ───────────────────────────────────────────────────────

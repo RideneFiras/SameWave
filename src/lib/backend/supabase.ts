@@ -10,6 +10,9 @@ import {
   type Contact,
   type ErrorCode,
   type FunnelReport,
+  type AdminOverview,
+  type AdminReport,
+  type VisitInfo,
   type MatchView,
   type Me,
   type MusicProfile,
@@ -190,6 +193,28 @@ export class SupabaseBackend implements Backend {
   }
   adminFunnel() {
     return this.rpc<FunnelReport>('admin_funnel');
+  }
+  async trackVisit(visit: VisitInfo) {
+    try {
+      await this.rpc('track_visit', {
+        p_source: visit.source,
+        p_medium: visit.medium,
+        p_campaign: visit.campaign,
+        p_device: visit.device,
+        p_region: visit.region,
+      });
+    } catch {
+      // Counting must never break the page.
+    }
+  }
+  adminOverview(days: number) {
+    return this.rpc<AdminOverview>('admin_overview', { p_days: days });
+  }
+  adminReports() {
+    return this.rpc<AdminReport[]>('admin_reports');
+  }
+  async adminResolveReport(id: string, action: 'dismiss' | 'pause') {
+    await this.rpc('admin_resolve_report', { p_id: id, p_action: action });
   }
 
   /** Used by the unsubscribe page; works signed out. */
