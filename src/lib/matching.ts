@@ -13,7 +13,7 @@ export const WEIGHTS = { artists: 0.45, tracks: 0.4, genres: 0.15 } as const;
 export const SINGLE_CORE_CAP = 80;
 /** A core category is compared only when both listeners list at least this many. */
 export const MIN_COMPARABLE_CORE = 3;
-export const THRESHOLDS = { dashboard: 35, alert: 60 } as const;
+export const THRESHOLDS = { dashboard: 25, alert: 40 } as const;
 
 export interface KeyedItem {
   key: string;

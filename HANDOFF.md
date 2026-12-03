@@ -49,7 +49,7 @@ Ordered. Each one is an external change I did not make. Tell me "approved" for a
 | A1 | Domain name | Needed for email and a stable address. Check the name is free of trade mark conflicts (LEGAL_CHECKLIST.md item 11). |
 | A2 | Supabase region (permanent) | An EU region, for example Frankfurt |
 | A3 | Operator identity and public contact email for the legal pages | Required before public launch |
-| A4 | Keep thresholds 35 (show) / 60 (alert)? | Keep for launch, review with real data (MATCHING_ALGORITHM.md) |
+| A4 | Keep thresholds 25 (show) / 40 (alert)? | Keep for launch, review with real data (MATCHING_ALGORITHM.md) |
 | A5 | Temporary unlimited connections at launch? | Keep off unless early match coverage is low (MONETIZATION.md) |
 | A6 | Google sign-in at launch? | Leave off; email code is enough |
 | A7 | Private GitHub repository for the code? | Recommended as a backup. The GitHub CLI on this machine is already signed in; I have not created a repository. |
