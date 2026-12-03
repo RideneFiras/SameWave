@@ -6,4 +6,5 @@ interface ImportMetaEnv {
   readonly VITE_DEMO?: string;
   readonly VITE_GOOGLE_AUTH?: string;
   readonly VITE_CONTACT_EMAIL?: string;
+  readonly VITE_EMAIL_FEATURES?: string;
 }

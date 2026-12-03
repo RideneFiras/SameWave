@@ -7,6 +7,7 @@ import type { MatchView } from '../lib/contracts';
 import { THRESHOLDS } from '../lib/matching';
 import { errorMessage, useApp, useLoad } from '../state/AppContext';
 import { DemoPanel, QuotaLine, daysUntil, useDemoControls } from './shared';
+import { EMAIL_FEATURES } from '../lib/features';
 
 function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'done' } {
   if (match.connected) return { text: 'Connected', tone: 'done' };
@@ -132,7 +133,7 @@ export function Waiting() {
                   </p>
                   <p className="room__sub">
                     You can close this page. Nothing is lost, and there is nothing to refresh.
-                    {profile.emailAlerts ? ' We will email you about a strong match.' : ''}
+                    {EMAIL_FEATURES && profile.emailAlerts ? ' We will email you about a strong match.' : ''}
                   </p>
                   <div className="actions">
                     <LinkButton to="/card">Share your card</LinkButton>
@@ -203,6 +204,7 @@ export function Waiting() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setDiscoverable(v))}
           />
+          {EMAIL_FEATURES ? (
           <Toggle
             label="Email alert"
             description="One email when a strong match appears."
@@ -210,6 +212,7 @@ export function Waiting() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setEmailAlerts(v))}
           />
+          ) : null}
           <QuotaLine entitlement={me.entitlement} />
           {state === 'found' ? (
             <div className="actions">

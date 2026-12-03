@@ -1823,3 +1823,61 @@ select.field__input {
     background: Highlight;
   }
 }
+
+/* Support page */
+.support {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  margin-block: 32px 24px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--bg-raised);
+}
+.support__qr {
+  width: 220px;
+  height: 220px;
+  border-radius: 16px;
+  background: #fff;
+}
+.support__body {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  min-width: 0;
+}
+.support__label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--lime);
+}
+.support__address {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  user-select: all;
+}
+.support__warn {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--orange);
+  color: var(--fg-soft);
+  font-size: 0.9rem;
+}
+.support__fine {
+  color: var(--fg-soft);
+  font-size: 0.9rem;
+}
+@media (min-width: 40rem) {
+  .support {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px;
+  }
+}

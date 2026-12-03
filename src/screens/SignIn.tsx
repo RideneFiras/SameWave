@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Shell } from '../components/Shell';
 import { Button, ErrorState, Field, Loading, Notice, PageHead } from '../components/ui';
 import { errorCode, errorMessage, useApp } from '../state/AppContext';
+import { EMAIL_FEATURES } from '../lib/features';
 
 export function SignIn() {
   const { backend, session, me, meError, refresh } = useApp();
@@ -67,7 +68,29 @@ export function SignIn() {
 
   return (
     <Shell narrow>
-      {stage === 'email' ? (
+      {!EMAIL_FEATURES ? (
+        <>
+          <PageHead
+            kicker="Step 1 of 3"
+            title="Sign in."
+            lede="Use your Google account. No password to remember. Other listeners never see your name or email."
+          />
+          <div className="form">
+            {error ? (
+              <Notice tone="error" role="alert">
+                {error}
+              </Notice>
+            ) : null}
+            <Button onClick={() => void backend.signInWithGoogle().catch((err) => setError(errorMessage(err)))}>
+              Continue with Google
+            </Button>
+            <p className="form__fine">
+              By continuing you confirm you are 18 or older and accept the <Link to="/terms">terms</Link> and{' '}
+              <Link to="/privacy">privacy notice</Link>.
+            </p>
+          </div>
+        </>
+      ) : stage === 'email' ? (
         <>
           <PageHead
             kicker="Step 1 of 3"
@@ -101,7 +124,7 @@ export function SignIn() {
             ) : null}
             <p className="form__fine">
               By continuing you confirm you are 18 or older and accept the{' '}
-              <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link> (drafts).
+              <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link>.
             </p>
           </form>
         </>

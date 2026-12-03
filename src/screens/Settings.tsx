@@ -6,6 +6,7 @@ import { LIMITS } from '../lib/contracts';
 import { errorMessage, useApp } from '../state/AppContext';
 import { nicknameProblem } from './Onboarding';
 import { ContactForm, PLATFORM_LABEL, QuotaLine } from './shared';
+import { EMAIL_FEATURES } from '../lib/features';
 
 export function Settings() {
   const { backend, session, me, refresh } = useApp();
@@ -151,7 +152,7 @@ export function Settings() {
 
         <section className="panel" aria-labelledby="s-search">
           <h2 id="s-search" className="h3">
-            Search and alerts
+            {EMAIL_FEATURES ? 'Search and alerts' : 'Search'}
           </h2>
           <Toggle
             label="Discovery"
@@ -160,6 +161,7 @@ export function Settings() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setDiscoverable(v))}
           />
+          {EMAIL_FEATURES ? (
           <Toggle
             label="Email alerts"
             description="One email for a strong match or a request. No marketing."
@@ -167,10 +169,15 @@ export function Settings() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setEmailAlerts(v))}
           />
+          ) : null}
           <QuotaLine entitlement={me.entitlement} />
           <p className="panel__fine">
             A connection is used when a listener accepts a request you sent. Accepting requests is free. Paid
             connections are not available and nothing in Samewave can charge you.
+          </p>
+          <p className="panel__fine">
+            Samewave is free. If you want to help with the domain and database costs, you can{' '}
+            <Link to="/support">support it</Link>.
           </p>
         </section>
 
@@ -180,7 +187,7 @@ export function Settings() {
           </h2>
           <p>
             Download everything stored about you, or delete your account. See the{' '}
-            <Link to="/privacy">privacy notice (draft)</Link>.
+            <Link to="/privacy">privacy notice</Link>.
           </p>
           <div className="actions">
             <Button variant="ghost" busy={busy} onClick={() => void exportData()}>

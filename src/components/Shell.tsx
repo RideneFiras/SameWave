@@ -82,8 +82,9 @@ export function Shell({ children, narrow }: ShellProps) {
       <footer className="foot">
         <p>{DISCLAIMER}</p>
         <nav aria-label="Legal">
-          <Link to="/privacy">Privacy (draft)</Link>
-          <Link to="/terms">Terms (draft)</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/support">Support Samewave</Link>
         </nav>
       </footer>
     </div>
