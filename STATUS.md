@@ -85,7 +85,7 @@ Running locally at the time of writing: Supabase stack (`npm run db:stop` to sto
 
 - GitHub: pushed to the private repository `RideneFiras/SameWave`.
 - Supabase project `SameWave` (`dgeutoceojqqsyshklsl`, eu-west-1): `pg_cron` and `pg_net` enabled, 5 migrations applied, cron jobs `samewave-match-jobs` and `samewave-request-expiry` present. Auth settings pushed (site URL, redirect, six-digit codes, hosted rate limits kept) through the `remotes.production` block in `supabase/config.jsonc`.
-- Cloudflare Pages project `samewave`: https://samewave-bkh.pages.dev (classic Pages; `npm run build` then `npx wrangler pages deploy dist --project-name samewave --branch main`). Browser check: landing and sign-in load, no console errors, CSP lists the Supabase origin.
+- Cloudflare Pages project `getsamewave`: https://getsamewave.pages.dev (classic Pages; `npm run build` then `npx wrangler pages deploy dist --project-name getsamewave --branch main`). Browser check: landing and sign-in load, no console errors, CSP lists the Supabase origin.
 - **Blocked:** Supabase refuses custom email templates on the free plan until custom SMTP is configured, so the six-digit-code email is not installed. Until Resend (or another SMTP) is connected, the built-in mailer sends a sign-in link only, to project team addresses only, a few per hour. Public sign-up does not work yet.
 - Not done: notification function and its schedule (needs the email provider), custom domain, admin account.
 - Fonts in `public/fonts` are under the ITF Free Font License: fine to self-host, must not be published in a public repository.

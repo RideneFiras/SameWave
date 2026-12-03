@@ -10,8 +10,8 @@
     "production": {
       "project_id": "dgeutoceojqqsyshklsl",
       "auth": {
-        "site_url": "https://samewave-bkh.pages.dev",
-        "additional_redirect_urls": ["https://samewave-bkh.pages.dev/auth/callback"],
+        "site_url": "https://getsamewave.pages.dev",
+        "additional_redirect_urls": ["https://getsamewave.pages.dev/auth/callback"],
         // Local tests loosen these; production keeps the hosted defaults.
         "rate_limit": { "sign_in_sign_ups": 30, "token_verifications": 30 },
         "email": { "max_frequency": "1m0s" }

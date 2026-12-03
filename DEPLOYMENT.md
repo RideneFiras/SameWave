@@ -78,7 +78,7 @@ VITE_CONTACT_EMAIL=<public contact address>
 
 npm run build            # writes dist/, including dist/_headers with a CSP that allows only this Supabase project
 npx wrangler login
-npx wrangler pages project create samewave --production-branch main --force   # --force = classic Pages; needed once
+npx wrangler pages project create getsamewave --production-branch main --force   # --force = classic Pages; needed once
 npx wrangler pages deploy dist --project-name samewave
 ```
 
