@@ -110,3 +110,11 @@ No community's rules could be read from this environment (Reddit blocked automat
 README.md (run and test), DEPLOYMENT.md, OPERATIONS.md, MATCHING_ALGORITHM.md, WRAPPED_IMPORT_RESULTS.md, DESIGN_DECISION.md, LAUNCH_PLAN.md, MARKETING_CONTENT.md, MONETIZATION.md, LEGAL_CHECKLIST.md, CONTRACTS.md, STATUS.md. Research notes with dated sources are in `docs/research/`.
 
 To continue with me later: "Read STATUS.md and HANDOFF.md, inspect git status and continue."
+
+## Search engines (founder, 10 minutes)
+
+The site is ready for search: a guide page at `/audio-twin/` with FAQ structured data, a sitemap, `llms.txt` for AI assistants, and crawler-readable text on the homepage. To get indexed faster:
+
+1. **Google Search Console** (https://search.google.com/search-console): add the URL-prefix property `https://getsamewave.pages.dev/`, verify with the HTML-tag method (send me the tag and I add it to `index.html`), then submit `https://getsamewave.pages.dev/sitemap.xml` and request indexing for `/` and `/audio-twin/`.
+2. **Bing Webmaster Tools** (https://www.bing.com/webmasters): import from Google Search Console. Bing also feeds ChatGPT search and Copilot.
+3. A custom domain later is the single biggest SEO upgrade; `pages.dev` subdomains rank, but a real domain earns trust and links faster.

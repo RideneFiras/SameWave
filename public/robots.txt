@@ -1,10 +1,15 @@
 User-agent: *
 Allow: /$
+Allow: /audio-twin/
 Allow: /og.png
 Allow: /icon-192.png
 Allow: /icon-512.png
 Allow: /apple-touch-icon.png
 Allow: /favicon.svg
+Allow: /llms.txt
 Allow: /privacy
 Allow: /terms
+Allow: /fonts/
 Disallow: /
+
+Sitemap: https://getsamewave.pages.dev/sitemap.xml

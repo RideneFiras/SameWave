@@ -215,3 +215,7 @@ li {
     scroll-behavior: auto !important;
   }
 }
+
+/* Text for crawlers that do not run JavaScript; replaced as soon as the app starts. */
+.seo-fallback { max-width: 720px; margin: 0 auto; padding: 48px 24px; color: #fff; }
+.seo-fallback a { color: #c7ff42; }

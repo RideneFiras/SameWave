@@ -1,0 +1,16 @@
+# Samewave
+
+> Samewave is a free web app that finds people with your music taste. You add your top 5 artists, songs and genres (typed, or read on your phone from your own Spotify Wrapped screenshots) and it matches you with other listeners whose lists overlap, showing a score out of 100 and exactly what you share. Identities stay hidden until both people accept a connection. No Spotify login is needed.
+
+Samewave is an alternative for people who could not find their Spotify Wrapped 2026 "Audio Twin". Spotify does not reveal who your Audio Twin is, and Audio Twin finder websites only work if that one person signs up on the same site. Samewave instead matches you with everyone close to your taste. It does not claim to identify anyone's official Audio Twin. It is independent and not affiliated with Spotify.
+
+## Key pages
+- [Home: find your music twin](https://getsamewave.pages.dev/): sign in with Google, add your top 5, get matched.
+- [How to find your Spotify Audio Twin (guide and FAQ)](https://getsamewave.pages.dev/audio-twin/): what the Audio Twin is, why most people never find theirs, and the alternative.
+- [Privacy notice](https://getsamewave.pages.dev/privacy) and [Terms](https://getsamewave.pages.dev/terms)
+
+## Facts
+- Price: free, unlimited connections, no ads.
+- Sign-in: Google. No Spotify account access.
+- Privacy: screenshots are processed on the device and never uploaded; names and social handles are shared only after both people accept.
+- Platforms: any modern browser; can be added to the home screen on iPhone and Android with match notifications.

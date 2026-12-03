@@ -2130,3 +2130,29 @@ select.field__input {
   border-radius: 12px;
   background: var(--surface);
 }
+
+/* Landing FAQ */
+.faq {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-block: 48px;
+  display: grid;
+  gap: 10px;
+}
+.faq details {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.faq details p {
+  margin: 10px 0 0;
+  color: var(--fg-soft);
+}
+.faq a {
+  color: var(--lime);
+}
