@@ -4,12 +4,20 @@ export const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '';
 
 export type PushState = 'unavailable' | 'ios-install' | 'blocked' | 'off' | 'on';
 
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIos = () =>
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () =>
-  window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  window.matchMedia?.('(display-mode: standalone)').matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function pushSupported() {
-  return Boolean(VAPID_PUBLIC_KEY) && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  return (
+    Boolean(VAPID_PUBLIC_KEY) &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window
+  );
 }
 
 function keyBytes(base64: string) {
@@ -19,7 +27,10 @@ function keyBytes(base64: string) {
 }
 
 async function registration() {
-  return (await navigator.serviceWorker.getRegistration('/')) ?? navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  return (
+    (await navigator.serviceWorker.getRegistration('/')) ??
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+  );
 }
 
 export async function pushState(): Promise<PushState> {
@@ -40,9 +51,16 @@ export async function enablePush(backend: Backend): Promise<PushState> {
   await navigator.serviceWorker.ready;
   const sub =
     (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) }));
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: keyBytes(VAPID_PUBLIC_KEY),
+    }));
   const json = sub.toJSON();
-  await backend.savePushSubscription({ endpoint: sub.endpoint, p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' });
+  await backend.savePushSubscription({
+    endpoint: sub.endpoint,
+    p256dh: json.keys?.p256dh ?? '',
+    auth: json.keys?.auth ?? '',
+  });
   return 'on';
 }
 

@@ -9,6 +9,7 @@ import { errorMessage, useApp, useLoad } from '../state/AppContext';
 import { DemoPanel, QuotaLine, daysUntil, useDemoControls } from './shared';
 import { EMAIL_FEATURES } from '../lib/features';
 import { PushPrompt } from '../components/PushPrompt';
+import { InstallPrompt } from '../components/InstallPrompt';
 
 function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'done' } {
   if (match.connected) return { text: 'Connected', tone: 'done' };
@@ -19,7 +20,8 @@ function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'd
       ? { text: `Wants to connect · ${days} day${days === 1 ? '' : 's'} to answer`, tone: 'hot' }
       : { text: 'Request sent · waiting for an answer', tone: 'calm' };
   }
-  if (r?.status === 'declined' && r.direction === 'outgoing') return { text: 'Not this time', tone: 'calm' };
+  if (r?.status === 'declined' && r.direction === 'outgoing')
+    return { text: 'Not this time', tone: 'calm' };
   if (r?.status === 'expired') return { text: 'Request expired', tone: 'calm' };
   return { text: 'New signal', tone: 'hot' };
 }
@@ -27,9 +29,15 @@ function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'd
 function sharedSummary(match: MatchView): string {
   const { artists, tracks, genres } = match.evidence;
   const parts = [
-    artists.shared.length ? `${artists.shared.length} artist${artists.shared.length === 1 ? '' : 's'}` : '',
-    tracks.shared.length ? `${tracks.shared.length} song${tracks.shared.length === 1 ? '' : 's'}` : '',
-    genres.shared.length ? `${genres.shared.length} genre${genres.shared.length === 1 ? '' : 's'}` : '',
+    artists.shared.length
+      ? `${artists.shared.length} artist${artists.shared.length === 1 ? '' : 's'}`
+      : '',
+    tracks.shared.length
+      ? `${tracks.shared.length} song${tracks.shared.length === 1 ? '' : 's'}`
+      : '',
+    genres.shared.length
+      ? `${genres.shared.length} genre${genres.shared.length === 1 ? '' : 's'}`
+      : '',
   ].filter(Boolean);
   return parts.length ? `${parts.join(' · ')} in common` : 'Similar overall';
 }
@@ -70,7 +78,10 @@ export function Waiting() {
   const HEAD = {
     short: 'Your list is too short to search.',
     paused: 'Your search is paused.',
-    found: list.length === 1 ? 'One listener is on your wavelength.' : `${list.length} listeners are on your wavelength.`,
+    found:
+      list.length === 1
+        ? 'One listener is on your wavelength.'
+        : `${list.length} listeners are on your wavelength.`,
     searching: 'Your search is active.',
   }[state];
 
@@ -85,7 +96,9 @@ export function Waiting() {
 
           <div className="glass">
             <TunerDial
-              position={state === 'found' ? 0.2 + (best / 100) * 0.7 : state === 'searching' ? 0.38 : 0.08}
+              position={
+                state === 'found' ? 0.2 + (best / 100) * 0.7 : state === 'searching' ? 0.38 : 0.08
+              }
               searching={state === 'searching'}
               locked={state === 'found'}
               readout={
@@ -102,7 +115,8 @@ export function Waiting() {
           {state === 'short' ? (
             <div className="room__body">
               <p className="room__lede">
-                Matching needs at least five artists or five songs. Add a few more and the search starts by itself.
+                Matching needs at least five artists or five songs. Add a few more and the search
+                starts by itself.
               </p>
               <LinkButton to="/profile">Finish your list</LinkButton>
             </div>
@@ -111,8 +125,8 @@ export function Waiting() {
           {state === 'paused' ? (
             <div className="room__body">
               <p className="room__lede">
-                While discovery is off, your list is not compared with anyone and you do not appear as a match.
-                Existing connections are unaffected.
+                While discovery is off, your list is not compared with anyone and you do not appear
+                as a match. Existing connections are unaffected.
               </p>
               <Button busy={busy} onClick={() => void run(() => backend.setDiscoverable(true))}>
                 Resume my search
@@ -129,14 +143,17 @@ export function Waiting() {
               ) : (
                 <>
                   <p className="room__lede">
-                    No match yet. Every new listener is compared with your list, and the more people join, the
-                    better your chances. Your music twin might be one share away.
+                    No match yet. Every new listener is compared with your list, and the more people
+                    join, the better your chances. Your music twin might be one share away.
                   </p>
                   <p className="room__sub">
-                    Share your card so friends and people with your taste find Samewave. You can close this page;
-                    your search keeps running.
-                    {EMAIL_FEATURES && profile.emailAlerts ? ' We will email you about a strong match.' : ''}
+                    Share your card so friends and people with your taste find Samewave. You can
+                    close this page; your search keeps running.
+                    {EMAIL_FEATURES && profile.emailAlerts
+                      ? ' We will email you about a strong match.'
+                      : ''}
                   </p>
+                  <InstallPrompt />
                   <PushPrompt />
                   <div className="actions">
                     <LinkButton to="/card">Share "looking for my music twin"</LinkButton>
@@ -150,10 +167,14 @@ export function Waiting() {
           ) : null}
 
           {state === 'found' ? (
-            <div className="found-invite">
-              <p>Your music has company. Open a match to hear what you have in common.</p>
-              <LinkButton to={`/matches/${list[0]!.matchId}`}>Open your match</LinkButton>
-            </div>
+            <>
+              <InstallPrompt />
+              <PushPrompt />
+              <div className="found-invite">
+                <p>Your music has company. Open a match to hear what you have in common.</p>
+                <LinkButton to={`/matches/${list[0]!.matchId}`}>Open your match</LinkButton>
+              </div>
+            </>
           ) : null}
 
           {state === 'found' ? (
@@ -196,7 +217,8 @@ export function Waiting() {
             <div>
               <dt>Your list</dt>
               <dd>
-                {music.artists.length} artists · {music.tracks.length} songs · {music.genres.length} genres
+                {music.artists.length} artists · {music.tracks.length} songs · {music.genres.length}{' '}
+                genres
               </dd>
             </div>
           </dl>
@@ -208,13 +230,13 @@ export function Waiting() {
             onChange={(v) => void run(() => backend.setDiscoverable(v))}
           />
           {EMAIL_FEATURES ? (
-          <Toggle
-            label="Email alert"
-            description="One email when a strong match appears."
-            checked={profile.emailAlerts}
-            disabled={busy}
-            onChange={(v) => void run(() => backend.setEmailAlerts(v))}
-          />
+            <Toggle
+              label="Email alert"
+              description="One email when a strong match appears."
+              checked={profile.emailAlerts}
+              disabled={busy}
+              onChange={(v) => void run(() => backend.setEmailAlerts(v))}
+            />
           ) : null}
           <QuotaLine entitlement={me.entitlement} />
           {state === 'found' ? (
@@ -260,7 +282,12 @@ export function Waiting() {
               {label}
             </Button>
           ))}
-          <Button variant="quiet" small disabled={busy} onClick={() => void run(() => controls.advanceDays(7))}>
+          <Button
+            variant="quiet"
+            small
+            disabled={busy}
+            onClick={() => void run(() => controls.advanceDays(7))}
+          >
             Skip 7 days
           </Button>
           <Button variant="quiet" small disabled={busy} onClick={() => void controls.reset()}>

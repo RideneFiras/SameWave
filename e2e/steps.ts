@@ -84,6 +84,7 @@ export async function expectNoOverflow(page: Page) {
 export async function skipMatchReveal(page: Page) {
   await page.locator('.match__score').waitFor();
   const skip = page.getByRole('button', { name: 'Skip', exact: true });
-  if (await skip.isVisible()) await skip.click();
+  // The reveal may end by itself while we click; that is fine.
+  if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
   await expect(page.getByRole('dialog', { name: 'Your music match reveal' })).toHaveCount(0);
 }

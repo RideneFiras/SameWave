@@ -1971,3 +1971,42 @@ select.field__input {
   padding: 12px 0;
   background: none;
 }
+
+/* Add to home screen invitation */
+.install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-block: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--lavender);
+  color: #121212;
+}
+.install__body {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 4px;
+}
+.install__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.install__text {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.install__icon {
+  vertical-align: -3px;
+}
+.install__actions {
+  display: flex;
+  gap: 8px;
+}
+.install .btn--ghost {
+  color: #121212;
+  border-color: rgba(18, 18, 18, 0.4);
+}
