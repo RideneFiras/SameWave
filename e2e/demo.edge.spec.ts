@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoOnboard, enterCode, requestCode } from './steps';
+import { demoOnboard, enterCode, requestCode, skipMatchReveal } from './steps';
 
 test('free connections run out with a clear explanation and no payment', async ({ page }) => {
   await demoOnboard(page);
@@ -10,12 +10,14 @@ test('free connections run out with a clear explanation and no payment', async (
   for (let i = 0; i < 5; i += 1) {
     await page.goto('/waiting');
     await page.locator('.signal-card', { hasText: 'New signal' }).first().click();
+    await skipMatchReveal(page);
     await page.getByRole('button', { name: 'Send request' }).click();
     await page.getByRole('button', { name: 'They accept' }).click();
     await expect(page.getByRole('heading', { name: 'What they share with you' })).toBeVisible();
   }
   await page.goto('/waiting');
   await page.locator('.signal-card', { hasText: 'New signal' }).first().click();
+  await skipMatchReveal(page);
   await expect(page.getByText('You have used all your free connections.')).toBeVisible();
   await expect(page.getByText('nothing here will charge you')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send request' })).toHaveCount(0);
@@ -29,6 +31,7 @@ test('a pending request holds a credit and releases it on expiry', async ({ page
   await demoOnboard(page);
   await page.getByRole('button', { name: 'A close listener joins' }).click();
   await page.locator('.signal-card').click();
+  await skipMatchReveal(page);
   await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page.getByRole('heading', { name: 'Request sent.' })).toBeVisible();
   await page.goto('/settings');

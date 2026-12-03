@@ -1,93 +1,58 @@
-/* Design tokens. Single source of truth for colour, type, space and motion. */
-
-/* Shown only until the display face loads. Scaled down so the condensed
-   headlines keep roughly the same width and never push the page sideways. */
-@font-face {
-  font-family: 'Samewave Display Fallback';
-  src: local('Arial Bold'), local('Arial'), local('Roboto Bold'), local('Roboto'), local('Helvetica Neue Bold'), local('Helvetica');
-  font-weight: 100 900;
-  size-adjust: 60%;
-  ascent-override: 118%;
-  descent-override: 22%;
+﻿@font-face {
+  font-family: Satoshi;
+  src: url('/fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
 }
-
+@font-face {
+  font-family: 'General Sans';
+  src: url('/fonts/GeneralSans-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
-  /* Palette */
-  --paper: #f3efe5;
-  --paper-deep: #e9e3d4;
-  --paper-line: #cfc8b6;
-  --ink: #181a17;
-  --ink-soft: #3d403a;
-  --ink-mute: #5b5f55; /* 5.6:1 on paper */
-  --signal: #e84c25; /* decorative and large type only on paper (3.4:1) */
-  --signal-text: #b5330f; /* 5.6:1 on paper, for small orange text */
-  --olive: #68745a;
-  --olive-text: #515c45; /* 6.0:1 on paper */
-  --room: #121411; /* dark listening room */
-  --room-raised: #1c1f1a;
-  --room-line: #343830;
-  --room-text: #ece7da;
-  --room-mute: #a9a999; /* 7.5:1 on room */
-  --signal-on-room: #ff6a41; /* 6.6:1 on room */
-  --olive-on-room: #a4b292;
-
-  /* Semantic (light paper theme by default) */
-  --bg: var(--paper);
-  --bg-raised: var(--paper-deep);
-  --fg: var(--ink);
-  --fg-soft: var(--ink-soft);
-  --fg-mute: var(--ink-mute);
-  --line: var(--ink);
-  --line-soft: var(--paper-line);
-  --accent: var(--signal);
-  --accent-text: var(--signal-text);
-  --ok-text: var(--olive-text);
-  --focus: var(--ink);
-
-  /* Type */
-  --font-display: 'Big Shoulders Display Variable', 'Samewave Display Fallback', 'Arial Narrow', sans-serif;
-  --font-text: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-
-  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --step-1: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem);
-  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
-  --step-3: clamp(2.25rem, 1.7rem + 2.4vw, 3.75rem);
-  --step-4: clamp(3.25rem, 2rem + 5.6vw, 7rem);
-  --step-5: clamp(4rem, 1.6rem + 10.5vw, 11.5rem);
-
-  /* Space */
+  color-scheme: dark;
+  --bg: #121212;
+  --bg-raised: #181818;
+  --surface: #242424;
+  --fg: #fff;
+  --fg-soft: #b3b3b3;
+  --fg-mute: #b3b3b3;
+  --lime: #c7ff42;
+  --lavender: #b7a1ff;
+  --orange: #ff784e;
+  --accent: var(--lime);
+  --accent-text: var(--orange);
+  --ok-text: var(--lime);
+  --line: #555;
+  --line-soft: #363636;
+  --focus: var(--lavender);
+  --font-display: Satoshi, Arial, sans-serif;
+  --font-text: 'General Sans', Arial, sans-serif;
+  --font-mono: var(--font-text);
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: clamp(1.125rem, 1rem + 0.3vw, 1.375rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  --step-3: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --step-4: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --step-5: clamp(3.25rem, 2rem + 5vw, 7rem);
   --s-1: 0.25rem;
   --s-2: 0.5rem;
-  --s-3: 0.75rem;
+  --s-3: 1rem;
   --s-4: 1rem;
   --s-5: 1.5rem;
   --s-6: 2rem;
   --s-7: 3rem;
-  --s-8: 4.5rem;
-  --s-9: 7rem;
-  --gutter: clamp(1.125rem, 4vw, 3.5rem);
-  --measure: 34rem;
-  --page: 82rem;
-
-  --rule: 1.5px;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --gutter: clamp(1.5rem, 4vw, 3.5rem);
+  --measure: 38rem;
+  --page: 90rem;
   --tap: 2.75rem;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur: 240ms;
-}
-
-/* Dark listening room: waiting and match screens. */
-[data-theme='room'] {
-  --bg: var(--room);
-  --bg-raised: var(--room-raised);
-  --fg: var(--room-text);
-  --fg-soft: #d3cebf;
-  --fg-mute: var(--room-mute);
-  --line: var(--room-text);
-  --line-soft: var(--room-line);
-  --accent: var(--signal-on-room);
-  --accent-text: var(--signal-on-room);
-  --ok-text: var(--olive-on-room);
-  --focus: var(--signal-on-room);
+  --rule: 1px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
 }

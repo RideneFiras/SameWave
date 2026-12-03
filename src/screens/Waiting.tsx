@@ -7,6 +7,7 @@ import type { MatchView } from '../lib/contracts';
 import { THRESHOLDS } from '../lib/matching';
 import { errorMessage, useApp, useLoad } from '../state/AppContext';
 import { DemoPanel, QuotaLine, daysUntil, useDemoControls } from './shared';
+import { EMAIL_FEATURES } from '../lib/features';
 
 function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'done' } {
   if (match.connected) return { text: 'Connected', tone: 'done' };
@@ -78,7 +79,7 @@ export function Waiting() {
     <Shell theme="room">
       <div className="room">
         <section className="room__main">
-          <Kicker>Waiting room · {profile.nickname}</Kicker>
+          <Kicker>Your discovery · {profile.nickname}</Kicker>
           <h1 className="room__head">{HEAD}</h1>
 
           <div className="glass">
@@ -132,7 +133,7 @@ export function Waiting() {
                   </p>
                   <p className="room__sub">
                     You can close this page. Nothing is lost, and there is nothing to refresh.
-                    {profile.emailAlerts ? ' We will email you about a strong match.' : ''}
+                    {EMAIL_FEATURES && profile.emailAlerts ? ' We will email you about a strong match.' : ''}
                   </p>
                   <div className="actions">
                     <LinkButton to="/card">Share your card</LinkButton>
@@ -146,8 +147,15 @@ export function Waiting() {
           ) : null}
 
           {state === 'found' ? (
+            <div className="found-invite">
+              <p>Your music has company. Open a match to hear what you have in common.</p>
+              <LinkButton to={`/matches/${list[0]!.matchId}`}>Open your match</LinkButton>
+            </div>
+          ) : null}
+
+          {state === 'found' ? (
             <ul className="signals-list" role="list">
-              {list.map((match, i) => {
+              {list.map((match) => {
                 const status = statusText(match);
                 return (
                   <li key={match.matchId}>
@@ -160,7 +168,7 @@ export function Waiting() {
                         <span className={`signal-card__status signal-card__status--${status.tone}`}>
                           {status.text}
                         </span>
-                        <span className="signal-card__title">Listener {String(i + 1).padStart(2, '0')}</span>
+                        <span className="signal-card__title">Anonymous listener</span>
                         <span className="signal-card__meta">{sharedSummary(match)}</span>
                       </span>
                       <span className="signal-card__go" aria-hidden="true">
@@ -196,6 +204,7 @@ export function Waiting() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setDiscoverable(v))}
           />
+          {EMAIL_FEATURES ? (
           <Toggle
             label="Email alert"
             description="One email when a strong match appears."
@@ -203,6 +212,7 @@ export function Waiting() {
             disabled={busy}
             onChange={(v) => void run(() => backend.setEmailAlerts(v))}
           />
+          ) : null}
           <QuotaLine entitlement={me.entitlement} />
           {state === 'found' ? (
             <div className="actions">

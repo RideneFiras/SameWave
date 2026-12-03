@@ -1,34 +1,79 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Shell } from '../components/Shell';
-import { Button, LinkButton, Notice, PageHead, Toggle } from '../components/ui';
-import { useApp } from '../state/AppContext';
+import {
+  Button,
+  ErrorState,
+  LinkButton,
+  Loading,
+  Notice,
+  PageHead,
+  Toggle,
+} from '../components/ui';
+import { useApp, useLoad } from '../state/AppContext';
 
 const W = 1080;
 const H = 1920;
-const PAPER = '#f3efe5';
-const INK = '#181a17';
-const SIGNAL = '#e84c25';
-const MUTE = '#5b5f55';
-const DISPLAY = "'Big Shoulders Display Variable', 'Arial Narrow', Impact, sans-serif";
-const MONO = "'DM Mono', ui-monospace, Consolas, monospace";
-const TEXT = "'Instrument Sans Variable', Helvetica, Arial, sans-serif";
+const INK = '#121212';
+const LIME = '#c7ff42';
+const LAVENDER = '#b7a1ff';
+const ORANGE = '#ff784e';
+const MUTE = '#b3b3b3';
+const DISPLAY = 'Satoshi, Arial, sans-serif';
+const TEXT = "'General Sans', Arial, sans-serif";
 
-function wave(ctx: CanvasRenderingContext2D, y: number, cycles: number, phase: number, colour: string) {
-  const left = 90;
-  const width = W - 180;
+function record(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  colour: string,
+  other = false,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = colour;
   ctx.beginPath();
-  for (let i = 0; i <= 160; i += 1) {
-    const t = i / 160;
-    const env = Math.sin(Math.PI * t) ** 0.8;
-    const py = y + Math.sin(t * cycles * Math.PI * 2 + phase) * 78 * env;
-    if (i === 0) ctx.moveTo(left, py);
-    else ctx.lineTo(left + t * width, py);
+  ctx.arc(0, 0, 235, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#12121240';
+  ctx.lineWidth = 2;
+  for (let r = 210; r >= 105; r -= 18) {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
   }
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(0, 0, 76, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = colour;
-  ctx.lineWidth = 9;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  if (other) {
+    ctx.moveTo(-24, -24);
+    ctx.lineTo(24, 24);
+    ctx.moveTo(24, -24);
+    ctx.lineTo(-24, 24);
+  } else {
+    ctx.moveTo(-32, 0);
+    ctx.lineTo(32, 0);
+    ctx.moveTo(0, -32);
+    ctx.lineTo(0, 32);
+  }
   ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+async function loadCardFonts() {
+  await Promise.all(
+    [`900 100px ${DISPLAY}`, `800 64px ${DISPLAY}`, `400 30px ${TEXT}`, `600 40px ${TEXT}`].map(
+      (f) => document.fonts.load(f),
+    ),
+  );
 }
 
 /** Draws text no wider than maxWidth by stepping the size down. */
@@ -48,111 +93,248 @@ function fitText(
     ctx.font = font(px);
   }
   let shown = text;
-  while (ctx.measureText(shown).width > maxWidth && shown.length > 4) shown = `${shown.slice(0, -2).trimEnd()}…`;
+  while (ctx.measureText(shown).width > maxWidth && shown.length > 4)
+    shown = `${shown.slice(0, -2).trimEnd()}…`;
   ctx.fillText(shown, x, y);
 }
 
-function draw(canvas: HTMLCanvasElement, artists: string[], host: string) {
+function meetingPoint(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(0.15);
+  ctx.fillStyle = ORANGE;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i += 1) {
+    const angle = (i * Math.PI) / 8;
+    const r = i % 2 ? 28 : 64;
+    if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The renderer receives music evidence only, never a connection or identity grant.
+type MatchStory = { score: number; artists: string[] };
+
+function drawMatch(canvas: HTMLCanvasElement, story: MatchStory, host: string) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.fillStyle = PAPER;
+  if (!ctx) throw new Error('Canvas unavailable');
+  ctx.fillStyle = INK;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = LIME;
+  ctx.font = `900 56px ${DISPLAY}`;
+  ctx.fillText('samewave', 80, 144);
+  ctx.fillStyle = '#fff';
+  ['I found my', 'music twin'].forEach((line, i) =>
+    fitText(ctx, line, 72, 340 + i * 146, W - 144, 148, (px) => `900 ${px}px ${DISPLAY}`),
+  );
 
-  // Masthead
+  record(ctx, 338, 820, LIME);
+  record(ctx, 742, 788, LAVENDER, true);
+  meetingPoint(ctx, 540, 804);
+
+  ctx.fillStyle = LIME;
+  fitText(ctx, `${story.score}%`, 72, 1256, W - 144, 244, (px) => `900 ${px}px ${DISPLAY}`);
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 64px ${DISPLAY}`;
+  ctx.fillText('same soundtrack', 80, 1340);
+
+  if (story.artists.length) {
+    const words = `We both have ${story.artists.slice(0, 3).join(', ')} on repeat`.split(/\s+/);
+    let lines: string[] = [];
+    let size = 52;
+    // Fit long artist names without encroaching on the story footer.
+    do {
+      ctx.font = `500 ${size}px ${TEXT}`;
+      lines = [''];
+      for (const word of words) {
+        const last = lines.length - 1;
+        const next = `${lines[last]} ${word}`.trim();
+        if (lines[last] && ctx.measureText(next).width > W - 160) lines.push(word);
+        else lines[last] = next;
+      }
+      if (lines.length <= 3 || size <= 28) break;
+      size -= 2;
+    } while (size >= 28);
+    ctx.fillStyle = '#fff';
+    lines
+      .slice(0, 3)
+      .forEach((line, i) =>
+        fitText(
+          ctx,
+          i === 2 ? lines.slice(2).join(' ') : line,
+          80,
+          1464 + i * 72,
+          W - 160,
+          size,
+          (px) => `500 ${px}px ${TEXT}`,
+        ),
+      );
+  }
+
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(0, 1712, W, H - 1712);
   ctx.fillStyle = INK;
-  ctx.font = `800 54px ${DISPLAY}`;
-  ctx.fillText('SAMEWAVE', 90, 150);
-  ctx.font = `400 28px ${MONO}`;
+  fitText(ctx, 'Find yours on samewave', 80, 1792, W - 160, 64, (px) => `900 ${px}px ${DISPLAY}`);
+  fitText(ctx, host, 80, 1856, W - 160, 38, (px) => `600 ${px}px ${TEXT}`);
+}
+
+function draw(canvas: HTMLCanvasElement, artists: string[], host: string, story?: MatchStory) {
+  if (story) return drawMatch(canvas, story, host);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff';
+  ctx.font = `900 56px ${DISPLAY}`;
+  ctx.fillText('samewave', 80, 144);
+  ctx.font = `500 26px ${TEXT}`;
   ctx.fillStyle = MUTE;
   ctx.textAlign = 'right';
-  ctx.fillText('LISTENER CARD', W - 90, 148);
+  ctx.fillText('LISTENER CARD', W - 80, 140);
   ctx.textAlign = 'left';
-  ctx.fillStyle = INK;
-  ctx.fillRect(90, 184, W - 180, 4);
+  ctx.fillStyle = '#fff';
+  ['Different lives.', 'Same soundtrack.'].forEach((line, i) =>
+    fitText(ctx, line, 72, 344 + i * 130, W - 144, 122, (px) => `900 ${px}px ${DISPLAY}`),
+  );
 
-  // Headline
-  const head = artists.length
-    ? ['WHO ELSE', 'HAD THIS', 'YEAR?']
-    : ['SOMEONE', 'SHARES MY', 'SOUNDTRACK.'];
-  ctx.font = `900 196px ${DISPLAY}`;
-  head.forEach((line, i) => {
-    ctx.fillStyle = i === head.length - 1 ? SIGNAL : INK;
-    fitText(ctx, line, 84, 400 + i * 172, W - 170, 196, (px) => `900 ${px}px ${DISPLAY}`);
-  });
+  record(ctx, 320, 770, LIME);
+  record(ctx, 754, 732, LAVENDER, true);
+  meetingPoint(ctx, 548, 754);
 
   if (artists.length) {
     ctx.fillStyle = MUTE;
-    ctx.font = `400 30px ${MONO}`;
-    ctx.fillText('MY TOP ARTISTS', 90, 900);
-    ctx.fillStyle = INK;
-    ctx.fillRect(90, 924, W - 180, 2);
+    ctx.font = `500 28px ${TEXT}`;
+    ctx.fillText('MY TOP ARTISTS', 80, 1080);
     artists.slice(0, 5).forEach((name, i) => {
-      const y = 1010 + i * 96;
-      ctx.fillStyle = SIGNAL;
-      ctx.font = `500 34px ${MONO}`;
-      ctx.fillText(`0${i + 1}`, 90, y);
-      ctx.fillStyle = INK;
-      fitText(ctx, name.toUpperCase(), 190, y + 4, W - 280, 72, (px) => `800 ${px}px ${DISPLAY}`);
-      ctx.fillStyle = '#cfc8b6';
-      ctx.fillRect(90, y + 28, W - 180, 2);
+      const y = 1190 + i * 96;
+      ctx.fillStyle = MUTE;
+      ctx.font = `500 28px ${TEXT}`;
+      ctx.fillText(`0${i + 1}`, 80, y);
+      ctx.fillStyle = '#fff';
+      fitText(ctx, name, 158, y, W - 238, 58, (px) => `800 ${px}px ${DISPLAY}`);
     });
   } else {
-    ctx.fillStyle = INK;
-    ctx.font = `500 46px ${TEXT}`;
-    ['I added my year in music.', 'Now waiting for the listener', 'who had the same one.'].forEach((line, i) =>
-      ctx.fillText(line, 90, 960 + i * 66),
+    ctx.fillStyle = '#fff';
+    ctx.font = `600 48px ${TEXT}`;
+    ['I added my year in music.', 'Now waiting for the listener', 'who had the same one.'].forEach(
+      (line, i) => ctx.fillText(line, 80, 1200 + i * 72),
     );
   }
-
-  // Two signals, nearly in phase
-  wave(ctx, 1590, 4.4, 0.5, SIGNAL);
-  wave(ctx, 1566, 4, 0, INK);
-
-  // Footer
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(0, 1712, W, H - 1712);
   ctx.fillStyle = INK;
-  ctx.fillRect(90, 1728, W - 180, 4);
-  ctx.font = `600 40px ${TEXT}`;
-  ctx.fillText('Add yours. See who matches.', 90, 1798);
-  ctx.font = `400 30px ${MONO}`;
-  ctx.fillStyle = MUTE;
-  ctx.fillText(host, 90, 1848);
-  ctx.textAlign = 'right';
-  ctx.font = `400 22px ${MONO}`;
-  ctx.fillText('Independent. Not affiliated with Spotify.', W - 90, 1848);
-  ctx.textAlign = 'left';
+  ctx.font = `800 50px ${DISPLAY}`;
+  ctx.fillText('Add yours. See who matches.', 80, 1792);
+  fitText(ctx, host, 80, 1848, W - 160, 30, (px) => `600 ${px}px ${TEXT}`);
+  ctx.font = `400 24px ${TEXT}`;
+  ctx.fillText('Independent. Not affiliated with Spotify.', 80, 1896);
 }
 
 export default function Card() {
+  const [params] = useSearchParams();
+  const matchId = params.get('match');
+  return matchId !== null ? <MatchCard key={matchId} matchId={matchId} /> : <CardEditor />;
+}
+
+function MatchCard({ matchId }: { matchId: string }) {
+  const data = useLoad((backend) => backend.listMatches());
+  if (data.status === 'loading')
+    return (
+      <Shell>
+        <Loading label="Loading your match story" />
+      </Shell>
+    );
+  if (data.status === 'error')
+    return (
+      <Shell>
+        <ErrorState code={data.code} retry={data.retry} />
+      </Shell>
+    );
+  const match = data.data.find((item) => item.matchId === matchId);
+  if (!match)
+    return (
+      <Shell narrow>
+        <Notice title="This match is no longer available." role="status">
+          Open an available match to share its music and score.
+        </Notice>
+        <LinkButton to="/waiting" variant="ghost">
+          Back to search
+        </LinkButton>
+      </Shell>
+    );
+  return (
+    <CardEditor
+      matchId={matchId}
+      story={{ score: match.score, artists: match.evidence.artists.shared.slice(0, 3) }}
+    />
+  );
+}
+
+function CardEditor({ story, matchId }: { story?: MatchStory; matchId?: string }) {
   const { backend, me } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showArtists, setShowArtists] = useState(true);
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [image, setImage] = useState<{ key: string; blob: Blob | null } | null>(null);
 
   const artists = useMemo(
     () => (showArtists ? (me?.music.artists ?? []).slice(0, 5).map((a) => a.name) : []),
     [me, showArtists],
   );
-  const link = `${window.location.origin}/?utm_source=share&utm_medium=card&utm_campaign=listener_card`;
-  const text = artists.length
-    ? `My year: ${artists.join(', ')}. I am looking for the listener who had the same one. Add yours on Samewave: ${link}`
-    : `I added my year in music to Samewave and I am waiting for the listener who had the same one. Add yours: ${link}`;
+  const link = story
+    ? `${window.location.origin}/?utm_source=share&utm_medium=story&utm_campaign=match_card`
+    : `${window.location.origin}/?utm_source=share&utm_medium=card&utm_campaign=listener_card`;
+  const text = story
+    ? `I found my music twin on Samewave: ${story.score}% the same soundtrack. Find yours: ${link} #musictwin #wrapped`
+    : artists.length
+      ? `My year: ${artists.join(', ')}. I am looking for the listener who had the same one. Add yours on Samewave: ${link}`
+      : `I added my year in music to Samewave and I am waiting for the listener who had the same one. Add yours: ${link}`;
+
+  const imageKey = JSON.stringify(story ?? artists);
+  const ready = image?.key === imageKey;
+  const blob = ready ? image.blob : null;
+  const filename = story ? 'samewave-music-twin.png' : 'samewave-card.png';
 
   useEffect(() => {
     let active = true;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const fonts = [`900 100px ${DISPLAY}`, `800 100px ${DISPLAY}`, `400 30px ${MONO}`, `500 30px ${MONO}`, `600 40px ${TEXT}`];
-    Promise.all(fonts.map((f) => document.fonts.load(f)))
-      .catch(() => undefined)
+    const content: MatchStory | string[] = JSON.parse(imageKey);
+    loadCardFonts()
       .then(() => {
-        if (active) draw(canvas, artists, window.location.host);
+        if (!active) return;
+        draw(
+          canvas,
+          Array.isArray(content) ? content : [],
+          window.location.host,
+          Array.isArray(content) ? undefined : content,
+        );
+        canvas.toBlob((next) => {
+          if (!active) return;
+          setImage({ key: imageKey, blob: next });
+          setFailed(!next);
+        }, 'image/png');
+      })
+      .catch(() => {
+        if (!active) return;
+        setImage({ key: imageKey, blob: null });
+        setFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [artists]);
+  }, [imageKey]);
 
   const counted = useRef(false);
   function count() {
@@ -161,16 +343,7 @@ export default function Card() {
     void backend.trackEvent('share').catch(() => undefined);
   }
 
-  function toBlob(): Promise<Blob | null> {
-    return new Promise((resolve) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return resolve(null);
-      canvas.toBlob(resolve, 'image/png');
-    });
-  }
-
-  async function download() {
-    const blob = await toBlob();
+  function download() {
     if (!blob) {
       setFailed(true);
       return;
@@ -178,25 +351,33 @@ export default function Card() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'samewave-card.png';
+    a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNote('Image saved. Post it to your story and add the link.');
     count();
   }
 
   async function share() {
-    const blob = await toBlob();
-    const file = blob ? new File([blob], 'samewave-card.png', { type: 'image/png' }) : null;
+    if (typeof navigator.share !== 'function') {
+      setNote(
+        'Sharing is not available here. Download the image and copy the link for your story.',
+      );
+      return;
+    }
+    const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
     try {
-      if (file && navigator.canShare?.({ files: [file] })) {
+      const hasFile = Boolean(file && navigator.canShare?.({ files: [file] }));
+      if (file && hasFile) {
         await navigator.share({ files: [file], text });
       } else {
         await navigator.share({ text });
+        setNote('Text and link shared. Download the image to add it to your story.');
       }
       count();
-    } catch {
-      // Closing the share sheet is not an error.
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setNote('Sharing did not work here. Download the image and copy the link for your story.');
     }
   }
 
@@ -212,26 +393,40 @@ export default function Card() {
 
   return (
     <Shell>
-      <div className="cardpage">
+      <div className={`cardpage ${story ? 'cardpage--match' : ''}`}>
         <div className="cardpage__copy">
           <PageHead
             kicker="Share"
-            title="Bring your listener here."
-            lede="A match can only happen if the right person joins. This card shows your own taste and nothing about anyone else."
+            title={story ? 'I found my music twin.' : 'Bring your listener here.'}
+            lede={
+              story
+                ? undefined
+                : 'A match can only happen if the right person joins. This card shows your own taste and nothing about anyone else.'
+            }
           />
-          <Toggle
-            label="Show my top five artists"
-            description="Off gives a card with no music details."
-            checked={showArtists}
-            onChange={setShowArtists}
-          />
-          <div className="actions">
-            <Button onClick={() => void download()}>Download image</Button>
-            {typeof navigator.share === 'function' ? (
-              <Button variant="ghost" onClick={() => void share()}>
-                Share…
-              </Button>
-            ) : null}
+          {story ? (
+            <p>
+              An estimate of your music overlap. Only shared music and your score; names and handles
+              stay private, even after connecting.
+            </p>
+          ) : (
+            <Toggle
+              label="Show my top five artists"
+              description="Off gives a card with no music details."
+              checked={showArtists}
+              onChange={setShowArtists}
+            />
+          )}
+          <div className="actions cardpage__actions">
+            <Button disabled={!ready} onClick={() => void share()}>
+              Share
+            </Button>
+            <Button variant="ghost" disabled={!blob} onClick={download}>
+              Download image
+            </Button>
+            <Button variant="ghost" onClick={() => void copy()}>
+              Copy link
+            </Button>
           </div>
           {failed ? (
             <Notice tone="warn" role="alert">
@@ -245,12 +440,17 @@ export default function Card() {
             <textarea id="share-text" className="field__input" rows={4} readOnly value={text} />
           </div>
           <div className="actions">
-            <Button variant="ghost" onClick={() => void copy()}>
-              Copy text and link
-            </Button>
-            <LinkButton to="/waiting" variant="quiet">
-              Back to search
+            <LinkButton
+              to={matchId ? `/matches/${encodeURIComponent(matchId)}` : '/waiting'}
+              variant="quiet"
+            >
+              {story ? 'Back to match' : 'Back to search'}
             </LinkButton>
+            {story ? (
+              <LinkButton to="/card" variant="quiet">
+                Share my listener card
+              </LinkButton>
+            ) : null}
           </div>
           {note ? (
             <p className="cardpage__note" role="status">
@@ -264,10 +464,14 @@ export default function Card() {
             width={W}
             height={H}
             role="img"
+            data-testid={story ? 'match-story-preview' : 'listener-card-preview'}
+            data-ready={ready && Boolean(blob)}
             aria-label={
-              artists.length
-                ? `Share card. Who else had this year? My top artists: ${artists.join(', ')}.`
-                : 'Share card. Someone shares my soundtrack.'
+              story
+                ? `I found my music twin. ${story.score}% same soundtrack.${story.artists.length ? ` We both have ${story.artists.join(', ')} on repeat.` : ''} Find yours on samewave. ${window.location.host}.`
+                : artists.length
+                  ? `Share card. Different lives. Same soundtrack. My top artists: ${artists.join(', ')}.`
+                  : 'Share card. Different lives. Same soundtrack.'
             }
           />
           <figcaption>1080 × 1920, sized for stories.</figcaption>

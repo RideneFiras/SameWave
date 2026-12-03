@@ -89,3 +89,45 @@ Running locally at the time of writing: Supabase stack (`npm run db:stop` to sto
 - **Blocked:** Supabase refuses custom email templates on the free plan until custom SMTP is configured, so the six-digit-code email is not installed. Until Resend (or another SMTP) is connected, the built-in mailer sends a sign-in link only, to project team addresses only, a few per hour. Public sign-up does not work yet.
 - Not done: notification function and its schedule (needs the email provider), custom domain, admin account.
 - Fonts in `public/fonts` are under the ITF Free Font License: fine to self-host, must not be published in a public repository.
+
+## Redesign checkpoint 2026-12-03 — Concept D identity / Concept E reveal
+
+Applied the founder's selected direction across the product: one dark theme; local Satoshi/General Sans; reusable two-record SVG artwork and wordmark/favicon; pill controls; responsive layouts and mobile tabs; compact landing; distinct honest waiting animation and all four states; session-only 3.8s orange match reveal; dark consent/safety dialogs; redrawn 1080×1920 share card with font loading before drawing/export. Existing account, music/import, consent, privacy, request/credit and error behavior remains in place. Legal wording is untouched. Full visible-copy/selector inventory and changed files: `docs/REDESIGN_CHANGES.md`.
+
+Actual checks in this redesign session:
+
+- `npx tsc -b`: failed only with TS5033/EPERM writing the app/node build-info caches under the shared `node_modules/.tmp`. Equivalent `npx tsc -p tsconfig.app.json --noEmit --incremental false` and `npx tsc -p tsconfig.node.json --noEmit --incremental false`: both passed, including the updated e2e files.
+- `npx eslint .`: passed, including the new reveal and reveal tests.
+- `npm test`: initially blocked by EPERM writing the bundled config under `node_modules/.vite-temp`; runner-only retry then hit the shared filesystem-module cache. Final command passed **44/44 tests** using the original configuration: set PowerShell `$env:VITEST_FS_MODULE_CACHE_PATH = 'dist-redesign-checks/fs-module-cache'`, then `npm test -- --configLoader runner --no-cache`.
+- `npx vite build --configLoader runner --mode demo --outDir dist-redesign-qa`: passed. Vite reports its >500kB chunk advisory (main JS about 576kB) and deprecation of the runner config loader. No package/config changes made for those advisories.
+- Offline Playwright: **38/38 passed** at 390×844 and 1440×900, running the existing demo journey, edge and real OCR specs plus the new reveal spec. The temporary fixture intercepts every browser request and fulfills only local build files, with the production CSP from `_headers`; all other URLs are aborted. No HTTP server is started and no network request is forwarded. Test-body copies change only their fixture/helper import paths; all original assertions remain intact.
+- The eight reveal checks cover auto completion, per-match session memory, Skip, Escape, click, unavailable storage, heading-focus restoration and reduced motion. Existing journeys skip only the decorative introduction.
+- Additional offline visual-state checks: **2/2 passed**, capturing the reveal, paused discovery, incomplete list and unsubscribe at both sizes, including no-overflow assertions.
+- Screenshot journey: **54 local PNG artifacts** in `test-results/redesign-screenshots/` (ignored QA output), with no reported page/console errors or horizontal overflow. Inspected mobile/desktop landing, waiting, match, forms/import, settings, share card and report dialog; inspected the staged orange reveal. Refinements from inspection: sharing/editor heading weight, settings button widths, sticky controls' bottom-tab clearance and screenshot scroll reset.
+- `git diff --check`: passed. Verified no diff in `src/lib/`, `supabase/`, `tests/`, `vite.config.ts`, `public/ocr`, `public/fonts`, `src/App.tsx`, package files or legal-page source.
+- Final touch-target pass also gives inline consent/legal/prose links 44px height. Rebuilt successfully, reran the 22 demo journey/edge checks (all passed), and recaptured the screenshot journey with no errors or overflow. Favicon and initial browser theme colour now use the new identity too.
+
+Verification limits / local environment:
+
+- The real Supabase journey and DB integration checks were not rerun: this session permits no server starts or network. No live-backend success is claimed for this redesign. Its selectors are updated for the reveal.
+- `public/ocr` was absent in this checkout. The initial extra OCR browser run consequently found no extracted artists. The protected directory was left untouched. For the successful offline OCR checks, the already-installed worker/core/language files were copied only into the disposable `dist-redesign-qa/ocr` output, using the same asset selection as the existing prebuild script. The normal existing npm prebuild remains responsible for generating application OCR assets outside this task.
+- Temporary offline fixtures/configs/caches are under ignored `dist-redesign-checks/`; build output is ignored `dist-redesign-qa/`. They contain synthetic data only.
+- No servers were started, dependencies installed, external sources contacted, private fixtures used, deployment performed or commit created. Earlier checkpoint server claims above describe earlier work, not this session.
+
+## Match story checkpoint — 2026-12-03
+
+Completed the shareable match story in the existing card screen. Match evidence alone supplies the actual score and up to three shared artists. Connection identities never enter the renderer or share text, even after acceptance. The story uses the new identity, local font loading, 1080×1920 PNG export, the current host, and the requested story campaign link. Match entry works across request/connected states; the original listener card remains available. Mobile preview/actions were refined after image review. See `docs/REDESIGN_CHANGES.md` for files, visible labels, and selectors.
+
+Actual checks:
+
+- `.\node_modules\.bin\tsc.cmd -p tsconfig.app.json --noEmit --incremental false` and the equivalent `tsconfig.node.json` command: passed. These avoid the shared build-info directory restriction documented above.
+- `.\node_modules\.bin\eslint.cmd src/screens/Card.tsx src/screens/Match.tsx e2e/demo.journey.spec.ts scripts/screenshots.mjs`: passed. Initial lint found the canvas wrapping loop's constant condition; changed it to the explicit minimum font-size bound and reran successfully.
+- `.\node_modules\.bin\vite.cmd build --configLoader runner --mode demo --outDir dist-redesign-qa`: passed. Existing runner-deprecation and large-main-chunk advisories remain.
+- `.\node_modules\.bin\playwright.cmd test --config dist-redesign-checks/playwright.config.ts demo.journey.spec.ts demo.edge.spec.ts demo.reveal.spec.ts`: **30/30 passed** at 390×844 and 1440×900. Includes updated pre/post-acceptance share payload checks, original listener-card download, reduced motion, reveal, consent, credit and block journeys.
+- After the final mobile-layout refinement, `playwright test --config dist-redesign-checks/playwright.config.ts demo.journey.spec.ts match-story-fallback.spec.ts`: **8/8 passed**. Four repeat the updated journeys; four disposable QA cases exercise text-only/unsupported sharing, clipboard denial, unavailable match, actual canvas text without identity/platform branding, PNG dimensions/alpha/download, and listener artist-toggle regeneration.
+- `node dist-redesign-checks/screenshots.mjs http://127.0.0.1:59317 test-results/match-story-screenshots`: passed. **50 artifacts**, including both story previews and exported 1080×1920 PNGs, with no reported page/console errors or horizontal overflow. Visually inspected the exported story and final mobile/desktop sharing screens.
+- `git diff --check`: passed. No changes to `src/lib/`, `supabase/`, `tests/`, CSP, font assets, package files, or route guards.
+
+Offline verification reused the existing ignored interception fixture: every browser request is fulfilled from local built files under the production CSP; other origins are aborted, and no HTTP server is started. Copies of the journey alter only test fixture/helper import paths. Temporary fallback tests/configs remain in ignored `dist-redesign-checks/`; artifacts remain in ignored `test-results/`.
+
+Limitations: actual native Instagram/TikTok share-sheet handoff and live Supabase were not exercised. Web Share and clipboard payloads/failures were checked using browser stubs. No optional waiting-screen shortcut was added; every visible match has its own entry point. No network, install, deployment, private fixtures, or commit used. Commit: none, as requested.

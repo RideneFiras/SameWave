@@ -1,6 +1,4 @@
 /// <reference types="vite/client" />
-declare module '@fontsource-variable/big-shoulders-display';
-declare module '@fontsource-variable/instrument-sans';
 
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
@@ -8,4 +6,5 @@ interface ImportMetaEnv {
   readonly VITE_DEMO?: string;
   readonly VITE_GOOGLE_AUTH?: string;
   readonly VITE_CONTACT_EMAIL?: string;
+  readonly VITE_EMAIL_FEATURES?: string;
 }

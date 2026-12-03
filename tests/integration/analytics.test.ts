@@ -136,6 +136,6 @@ it('lets only admins read the overview and act on reports', async () => {
   expect(
     (await a.client.rpc('admin_resolve_report', { p_id: mine.id, p_action: 'dismiss' })).error
       ?.message,
-  ).toBe('not_found');
+  ).toBe('not_available');
   await db.query('delete from app_private.admins where user_id=$1', [a.id]);
 });

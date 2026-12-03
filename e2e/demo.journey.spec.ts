@@ -1,13 +1,64 @@
 import { expect, test } from '@playwright/test';
-import { demoOnboard, expectNoOverflow } from './steps';
+import { demoOnboard, expectNoOverflow, skipMatchReveal } from './steps';
 
 test('no match, later match, request, acceptance, revoke', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
+  async function checkMatchStory(otherNickname: string) {
+    const score = (await page.locator('.match__num').innerText()).trim();
+    await page.getByRole('link', { name: 'Share my match', exact: true }).click();
+    const canvas = page.getByTestId('match-story-preview');
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute('data-ready', 'true');
+    await expect(canvas).toHaveAccessibleName(new RegExp(`${score}% same soundtrack`));
+    await expect(canvas).not.toHaveAccessibleName(new RegExp(otherNickname));
+    await expect(canvas).not.toHaveAccessibleName(/Spotify|Wrapped/);
+    await expectNoOverflow(page);
+
+    // Capture the real action payloads without opening an OS share sheet.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (value: string) => {
+            document.documentElement.dataset.copiedText = value;
+          },
+        },
+      });
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          document.documentElement.dataset.sharedText = data.text;
+          const file = data.files?.[0];
+          document.documentElement.dataset.sharedFile = `${file?.name}|${file?.type}|${(file?.size ?? 0) > 0}`;
+        },
+      });
+    });
+    const expectedText = `I found my music twin on Samewave: ${score}% the same soundtrack. Find yours: ${new URL(page.url()).origin}/?utm_source=share&utm_medium=story&utm_campaign=match_card #musictwin #wrapped`;
+    await expect(page.getByLabel('Or post this text')).toHaveValue(expectedText);
+    await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-copied-text', expectedText);
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-shared-text', expectedText);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-shared-file',
+      'samewave-music-twin.png|image/png|true',
+    );
+    expect(expectedText).toContain('music twin');
+    expect(expectedText).not.toContain(otherNickname);
+    await page.getByRole('link', { name: 'Back to match', exact: true }).click();
+    await skipMatchReveal(page);
+  }
+
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('shares your');
-  await expect(page.getByText('not affiliated with, sponsored by or endorsed by Spotify')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Different lives.Same soundtrack.',
+  );
+  await expect(
+    page.getByText('not affiliated with, sponsored by or endorsed by Spotify'),
+  ).toBeVisible();
   await expectNoOverflow(page);
 
   await demoOnboard(page);
@@ -23,14 +74,18 @@ test('no match, later match, request, acceptance, revoke', async ({ page }) => {
 
   // A close listener does.
   await page.getByRole('button', { name: 'A close listener joins' }).click();
-  await expect(page.getByRole('heading', { name: 'One listener is on your wavelength.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'One listener is on your wavelength.' }),
+  ).toBeVisible();
   await page.locator('.signal-card').click();
+  await skipMatchReveal(page);
 
   // Anonymous until consent: evidence only, no identity.
   await expect(page.getByText('Anonymous listener')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What you have in common' })).toBeVisible();
   await expect(page.getByText('tapehiss')).toHaveCount(0);
   await expectNoOverflow(page);
+  await checkMatchStory('tapehiss');
 
   await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page.getByRole('heading', { name: 'Request sent.' })).toBeVisible();
@@ -40,10 +95,13 @@ test('no match, later match, request, acceptance, revoke', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'What they share with you' })).toBeVisible();
   await expect(page.locator('.revealed__name')).toHaveText(/\w+/);
   await expectNoOverflow(page);
+  await checkMatchStory((await page.locator('.revealed__name').innerText()).trim());
 
   // Revoke my side.
   await page.getByRole('button', { name: 'Stop sharing everything' }).click();
-  await expect(page.getByText('You are not sharing anything with this listener now.')).toBeVisible();
+  await expect(
+    page.getByText('You are not sharing anything with this listener now.'),
+  ).toBeVisible();
 
   // Inbox shows the connection and one credit is used.
   await page.getByRole('link', { name: /Requests/ }).click();
@@ -59,9 +117,12 @@ test('incoming request can be declined, and a listener can be blocked', async ({
   await demoOnboard(page);
   await page.getByRole('button', { name: 'A close listener joins' }).click();
   await page.locator('.signal-card').click();
+  await skipMatchReveal(page);
 
   await page.getByRole('button', { name: 'They send you a request' }).click();
-  await expect(page.getByRole('heading', { name: 'This listener wants to connect.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This listener wants to connect.' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Decline', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Decline' }).click();
   await expect(page.getByRole('heading', { name: 'Ask to connect.' })).toBeVisible();

@@ -6,6 +6,7 @@ import { Button, Check, Field, Notice, PageHead } from '../components/ui';
 import { LIMITS, type MusicProfile } from '../lib/contracts';
 import { profileReadiness } from '../lib/matching';
 import { errorCode, errorMessage, useApp } from '../state/AppContext';
+import { EMAIL_FEATURES } from '../lib/features';
 
 export function nicknameProblem(value: string): string | null {
   const name = value.trim();
@@ -93,12 +94,14 @@ export function OnboardingProfile() {
             checked={discoverable}
             onChange={setDiscoverable}
           />
+          {EMAIL_FEATURES ? (
           <Check
             label="Email me when a strong match appears."
             description="Optional. At most one email per match or request, never marketing. Every email has an unsubscribe link."
             checked={alerts}
             onChange={setAlerts}
           />
+          ) : null}
         </fieldset>
         {error ? (
           <Notice tone="error" role="alert">
@@ -109,7 +112,7 @@ export function OnboardingProfile() {
           Continue to your music
         </Button>
         <p className="form__fine">
-          How your data is used is set out in the <Link to="/privacy">privacy notice (draft)</Link>.
+          How your data is used is set out in the <Link to="/privacy">privacy notice</Link>.
         </p>
       </form>
     </Shell>

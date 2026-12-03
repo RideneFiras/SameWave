@@ -157,7 +157,7 @@ begin
   where id = p_id and status = 'open'
   returning reported into v_reported;
   if not found then
-    perform app_private.fail('not_found');
+    perform app_private.fail('not_available');
   end if;
 
   if p_action = 'pause' and v_reported is not null then

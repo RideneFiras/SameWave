@@ -13,6 +13,7 @@ import { Inbox } from './screens/Inbox';
 import { MyList } from './screens/MyList';
 import { Settings } from './screens/Settings';
 import { Privacy, Terms } from './screens/Legal';
+import { Support } from './screens/Support';
 import { Misconfigured, NotFound, Unsubscribe } from './screens/Misc';
 
 // Design exploration and the OCR harness exist in development builds only.
@@ -130,6 +131,7 @@ function AppRoutes() {
         />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/support" element={<Support />} />
         <Route path="/unsubscribe" element={<Unsubscribe />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
