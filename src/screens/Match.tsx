@@ -363,10 +363,12 @@ export function Match() {
                       disabled={busy}
                     />
                     <QuotaLine entitlement={me.entitlement} />
-                    <p className="quota__fine">
-                      Sending holds one connection. It is used only if they accept, and returned if they decline
-                      or do not answer in 7 days.
-                    </p>
+                    {me.entitlement.unlimited ? null : (
+                      <p className="quota__fine">
+                        Sending holds one connection. It is used only if they accept, and returned if they decline
+                        or do not answer in 7 days.
+                      </p>
+                    )}
                     <div className="actions">
                       <Button busy={busy} onClick={() => void run(() => backend.sendRequest(matchId, sendFields()))}>
                         Send request

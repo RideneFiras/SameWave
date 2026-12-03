@@ -212,9 +212,9 @@ export function Terms() {
 
       <h2>Connections</h2>
       <p>
-        Each account can make {LIMITS.freeConnections} connections for free. A connection is used when another
-        listener accepts a request you sent; accepting a request you receive is always free. There is nothing to
-        buy. Donations are optional, give you nothing extra in the app, and are not refundable.
+        Connections are free and unlimited, and there is nothing to buy. We may add fair-use limits if needed
+        to stop spam, and will say so in the app first. Donations are optional, give you nothing extra in the
+        app, and are not refundable.
       </p>
 
       <h2>Meeting people</h2>

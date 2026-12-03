@@ -45,7 +45,7 @@ export function creditsLeft(e: Entitlement): number {
 /** Plain-language account of the free connection allowance. */
 export function QuotaLine({ entitlement }: { entitlement: Entitlement }) {
   if (entitlement.unlimited) {
-    return <p className="quota">Connections are unlimited during the launch period.</p>;
+    return null;
   }
   const left = creditsLeft(entitlement);
   return (

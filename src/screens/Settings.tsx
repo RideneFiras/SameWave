@@ -172,8 +172,9 @@ export function Settings() {
           ) : null}
           <QuotaLine entitlement={me.entitlement} />
           <p className="panel__fine">
-            A connection is used when a listener accepts a request you sent. Accepting requests is free. Paid
-            connections are not available and nothing in Samewave can charge you.
+            {me.entitlement.unlimited
+              ? 'Connections are free and unlimited. Nothing in Samewave can charge you.'
+              : 'A connection is used when a listener accepts a request you sent. Accepting requests is free. Paid connections are not available and nothing in Samewave can charge you.'}
           </p>
           <p className="panel__fine">
             Samewave is free. If you want to help with the domain and database costs, you can{' '}
