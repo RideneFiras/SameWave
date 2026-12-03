@@ -261,9 +261,14 @@ function OverviewBody({ data }: { data: AdminOverview }) {
     { label: 'Visits', value: fmt(t.visits), note: change(t.visits, t.visitsPrevious) },
     { label: 'Sign-ups', value: fmt(t.signups), note: `${pct(t.signups, t.visits)} of visits` },
     {
-      label: 'Listeners with a match',
-      value: pct(t.withMatch, t.searchable),
-      note: `${fmt(t.withMatch)} of ${fmt(t.searchable)} searching`,
+      label: 'Matched (25+)',
+      value: fmt(t.matchedPeople ?? t.withMatch),
+      note: `${pct(t.matchedPeople ?? t.withMatch, t.searchable)} of ${fmt(t.searchable)} searching · ${fmt(t.matchedPairs ?? 0)} pairs`,
+    },
+    {
+      label: 'Got a suggestion (5+)',
+      value: fmt(t.suggestedPeople ?? 0),
+      note: `${pct(t.suggestedPeople ?? 0, t.searchable)} of searching · ${fmt(t.suggestedPairs ?? 0)} small-overlap pairs`,
     },
     {
       label: 'Connections',

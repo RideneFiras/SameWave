@@ -220,6 +220,10 @@ export interface AdminOverview {
     connections: number;
     openReports: number;
     notificationsOn?: number;
+    matchedPeople?: number;
+    matchedPairs?: number;
+    suggestedPeople?: number;
+    suggestedPairs?: number;
     notificationDevices?: number;
     pushesSent?: number;
   };
