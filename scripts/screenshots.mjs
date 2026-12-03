@@ -26,7 +26,10 @@ const browser = await chromium.launch();
 const problems = [];
 
 for (const [label, viewport] of SIZES) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: label === 'mobile' ? 2 : 1 });
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: label === 'mobile' ? 2 : 1,
+  });
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push(`${label}: page error ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && problems.push(`${label}: console ${m.text()}`));
@@ -66,7 +69,8 @@ for (const [label, viewport] of SIZES) {
     await page.getByLabel(`Song ${i + 1} title`).fill(SONGS[i][0]);
     await page.getByLabel(`Song ${i + 1} artist`).fill(SONGS[i][1]);
   }
-  for (let i = 0; i < 3; i += 1) await page.getByLabel(`Genre ${i + 1}`, { exact: true }).fill(GENRES[i]);
+  for (let i = 0; i < 3; i += 1)
+    await page.getByLabel(`Genre ${i + 1}`, { exact: true }).fill(GENRES[i]);
   await page.getByRole('button', { name: 'Read from screenshots' }).click();
   await page.getByText('Use your own exports only').waitFor();
   await shot('05-music-import-open', true);
@@ -93,6 +97,23 @@ for (const [label, viewport] of SIZES) {
   await page.getByRole('heading', { name: 'Ask to connect.' }).waitFor();
   await shot('09-match-new');
   await shot('09-match-new-full', true);
+
+  await page.getByRole('link', { name: 'Share my match', exact: true }).click();
+  const story = page.getByTestId('match-story-preview');
+  await story.waitFor();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="match-story-preview"]')?.getAttribute('data-ready') ===
+      'true',
+  );
+  await shot('09-match-story', true);
+  await story.screenshot({ path: `${out}/09-match-story-preview-${label}.png` });
+  // Save the actual 1080x1920 export too, for reviewing the story outside the UI.
+  const storyDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download image', exact: true }).click();
+  await (await storyDownload).saveAs(`${out}/09-match-story-export-${label}.png`);
+  await page.getByRole('link', { name: 'Back to match', exact: true }).click();
+  await page.getByRole('heading', { name: 'Ask to connect.' }).waitFor();
 
   await page.getByRole('button', { name: 'Send request' }).click();
   await page.getByRole('heading', { name: 'Request sent.' }).waitFor();

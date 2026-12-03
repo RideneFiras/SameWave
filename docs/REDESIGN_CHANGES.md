@@ -87,3 +87,19 @@ Validation results and reproducible commands are recorded in the redesign checkp
 - Documentation: `docs/spec/DESIGN.md`, `DESIGN_DECISION.md`, this inventory and `STATUS.md`.
 
 Commit: none, as requested. All changes remain reviewable in the working tree.
+
+## Match story follow-up — 2026-12-03
+
+- `src/screens/Card.tsx`: `/card?match=<id>` loads only available matches through the existing backend contract. The new 1080×1920 story receives only score and up to three shared artists, never connection grants or identity. It uses local Satoshi/General Sans, converging records, the orange meeting point, and the current site host. No Spotify branding or “Wrapped” appears in the match image. `/card` keeps the original listener card and artist toggle.
+- Font loading and PNG creation complete before enabling image sharing, preserving the user gesture for Web Share. Unsupported file sharing uses text; unavailable/rejected native sharing directs people to download/copy. Clipboard denial leaves selectable text. Downloads use `samewave-music-twin.png`; listener downloads remain `samewave-card.png`.
+- Match text is exactly `I found my music twin on Samewave: <score>% the same soundtrack. Find yours: <origin>/?utm_source=share&utm_medium=story&utm_campaign=match_card #musictwin #wrapped`. No match ID, nickname, handle, or music list is included in the link or text. Existing aggregate share counting is retained.
+- `src/screens/Match.tsx`: secondary **Share my match** link below the connection controls, available in all visible match states. The existing modal reveal makes underlying actions unavailable until it settles.
+- `src/styles/app.css`: match share separator and responsive preview layout; mobile places the compact preview and three actions together before explanatory text. No new animation, font assets, dependencies, or CSP changes.
+- `e2e/demo.journey.spec.ts`: checks the story before and after acceptance, its ready canvas and accessible score description, exact copied/shared text without the other nickname, and a nonempty PNG file payload. Existing journey assertions remain.
+- `scripts/screenshots.mjs`: captures `09-match-story`, `09-match-story-preview`, and the actual 1080×1920 `09-match-story-export` at mobile and desktop sizes.
+
+Visible labels: **Share my match**, **I found my music twin.**, **Share**, **Download image**, **Copy link**, **Back to match**, **Share my listener card**. Both variants retain **Or post this text**. Listener card action labels change from **Share…** / **Copy text and link** to **Share** / **Copy link**; all three actions remain visible, including when native sharing is unavailable.
+
+New hooks: `.match__share`, `.cardpage--match`, `.cardpage__actions`, `getByTestId('match-story-preview')`, `getByTestId('listener-card-preview')`, and canvas `data-ready="true"` after successful drawing/PNG generation. Accessible story description includes the actual score, shared artists, and host.
+
+Actual validation and offline limitations are recorded in the match-story checkpoint in `STATUS.md`. Preview artifacts are in `test-results/match-story-screenshots/` (ignored local output).

@@ -104,3 +104,21 @@ Verification limits / local environment:
 - `public/ocr` was absent in this checkout. The initial extra OCR browser run consequently found no extracted artists. The protected directory was left untouched. For the successful offline OCR checks, the already-installed worker/core/language files were copied only into the disposable `dist-redesign-qa/ocr` output, using the same asset selection as the existing prebuild script. The normal existing npm prebuild remains responsible for generating application OCR assets outside this task.
 - Temporary offline fixtures/configs/caches are under ignored `dist-redesign-checks/`; build output is ignored `dist-redesign-qa/`. They contain synthetic data only.
 - No servers were started, dependencies installed, external sources contacted, private fixtures used, deployment performed or commit created. Earlier checkpoint server claims above describe earlier work, not this session.
+
+## Match story checkpoint — 2026-12-03
+
+Completed the shareable match story in the existing card screen. Match evidence alone supplies the actual score and up to three shared artists. Connection identities never enter the renderer or share text, even after acceptance. The story uses the new identity, local font loading, 1080×1920 PNG export, the current host, and the requested story campaign link. Match entry works across request/connected states; the original listener card remains available. Mobile preview/actions were refined after image review. See `docs/REDESIGN_CHANGES.md` for files, visible labels, and selectors.
+
+Actual checks:
+
+- `.\node_modules\.bin\tsc.cmd -p tsconfig.app.json --noEmit --incremental false` and the equivalent `tsconfig.node.json` command: passed. These avoid the shared build-info directory restriction documented above.
+- `.\node_modules\.bin\eslint.cmd src/screens/Card.tsx src/screens/Match.tsx e2e/demo.journey.spec.ts scripts/screenshots.mjs`: passed. Initial lint found the canvas wrapping loop's constant condition; changed it to the explicit minimum font-size bound and reran successfully.
+- `.\node_modules\.bin\vite.cmd build --configLoader runner --mode demo --outDir dist-redesign-qa`: passed. Existing runner-deprecation and large-main-chunk advisories remain.
+- `.\node_modules\.bin\playwright.cmd test --config dist-redesign-checks/playwright.config.ts demo.journey.spec.ts demo.edge.spec.ts demo.reveal.spec.ts`: **30/30 passed** at 390×844 and 1440×900. Includes updated pre/post-acceptance share payload checks, original listener-card download, reduced motion, reveal, consent, credit and block journeys.
+- After the final mobile-layout refinement, `playwright test --config dist-redesign-checks/playwright.config.ts demo.journey.spec.ts match-story-fallback.spec.ts`: **8/8 passed**. Four repeat the updated journeys; four disposable QA cases exercise text-only/unsupported sharing, clipboard denial, unavailable match, actual canvas text without identity/platform branding, PNG dimensions/alpha/download, and listener artist-toggle regeneration.
+- `node dist-redesign-checks/screenshots.mjs http://127.0.0.1:59317 test-results/match-story-screenshots`: passed. **50 artifacts**, including both story previews and exported 1080×1920 PNGs, with no reported page/console errors or horizontal overflow. Visually inspected the exported story and final mobile/desktop sharing screens.
+- `git diff --check`: passed. No changes to `src/lib/`, `supabase/`, `tests/`, CSP, font assets, package files, or route guards.
+
+Offline verification reused the existing ignored interception fixture: every browser request is fulfilled from local built files under the production CSP; other origins are aborted, and no HTTP server is started. Copies of the journey alter only test fixture/helper import paths. Temporary fallback tests/configs remain in ignored `dist-redesign-checks/`; artifacts remain in ignored `test-results/`.
+
+Limitations: actual native Instagram/TikTok share-sheet handoff and live Supabase were not exercised. Web Share and clipboard payloads/failures were checked using browser stubs. No optional waiting-screen shortcut was added; every visible match has its own entry point. No network, install, deployment, private fixtures, or commit used. Commit: none, as requested.

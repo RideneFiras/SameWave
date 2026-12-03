@@ -1222,6 +1222,20 @@ select.field__input {
   font-size: 0.875rem;
   color: var(--fg-mute);
 }
+.match__share {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.match__share .btn {
+  justify-self: start;
+}
+.match__share p {
+  color: var(--fg-mute);
+  font-size: 0.875rem;
+}
 .evidence {
   display: grid;
   gap: 24px;
@@ -1381,6 +1395,27 @@ select.field__input {
   color: var(--fg-mute);
   font-size: 0.8125rem;
   margin-top: 16px;
+}
+@media (max-width: 61.99rem) {
+  .cardpage--match {
+    gap: 24px;
+  }
+  .cardpage--match .cardpage__copy {
+    display: contents;
+  }
+  .cardpage--match .pagehead {
+    grid-row: 1;
+  }
+  .cardpage--match .pagehead__title {
+    font-size: 2rem;
+  }
+  .cardpage--match .cardpage__preview {
+    grid-row: 2;
+    max-width: 192px;
+  }
+  .cardpage--match .cardpage__actions {
+    grid-row: 3;
+  }
 }
 .cardpage__note {
   font-size: 0.875rem;
