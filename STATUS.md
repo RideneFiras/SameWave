@@ -131,3 +131,11 @@ Actual checks:
 Offline verification reused the existing ignored interception fixture: every browser request is fulfilled from local built files under the production CSP; other origins are aborted, and no HTTP server is started. Copies of the journey alter only test fixture/helper import paths. Temporary fallback tests/configs remain in ignored `dist-redesign-checks/`; artifacts remain in ignored `test-results/`.
 
 Limitations: actual native Instagram/TikTok share-sheet handoff and live Supabase were not exercised. Web Share and clipboard payloads/failures were checked using browser stubs. No optional waiting-screen shortcut was added; every visible match has its own entry point. No network, install, deployment, private fixtures, or commit used. Commit: none, as requested.
+
+## Release 2026-12-03 (live at https://getsamewave.pages.dev)
+
+- New design (records identity, solid-colour match reveal), drafted by Codex in `.worktrees/redesign`, reviewed and merged.
+- "I found my music twin" story share; final privacy notice and terms (operator name, country and contact only); optional USDT (BEP20) support page; Google-only sign-in with email features hidden (`VITE_EMAIL_FEATURES=off`) until an email provider exists.
+- Founder dashboard at `/admin`: bot-filtered visits by source, campaign, region (time zone) and device, daily chart, funnel, open-report queue with dismiss / hide-from-matching. Migration `20261203120000_analytics_admin.sql` applied to production.
+- Tests: unit 44, integration 21, browser 21 (demo, desktop and 390 px), typecheck and lint clean. Live check: landing, sign-in, privacy, terms and support load at both sizes with no console errors and no demo/draft wording.
+- Open: make the founder an admin after first Google sign-in; email provider and domain; INPDP declaration (LEGAL_CHECKLIST.md).
