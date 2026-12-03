@@ -29,6 +29,8 @@ for (const [label, viewport] of SIZES) {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: label === 'mobile' ? 2 : 1,
+    // MOBILE_UA lets the phone run behave like a real phone browser (install and notification prompts).
+    ...(label === 'mobile' && process.env.MOBILE_UA ? { userAgent: process.env.MOBILE_UA, isMobile: true, hasTouch: true } : {}),
   });
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push(`${label}: page error ${e.message}`));
@@ -77,7 +79,9 @@ for (const [label, viewport] of SIZES) {
   }
   for (let i = 0; i < 3; i += 1)
     await page.getByLabel(`Genre ${i + 1}`, { exact: true }).fill(GENRES[i]);
-  await page.getByRole('button', { name: 'Read from screenshots' }).click();
+  // On an empty onboarding list the reader is already open.
+  const openReader = page.getByRole('button', { name: 'Read from screenshots' });
+  if (await openReader.isVisible()) await openReader.click();
   await page.getByText('Use your own exports only').waitFor();
   await shot('05-music-import-open', true);
   await page.getByRole('button', { name: 'Close import' }).click();

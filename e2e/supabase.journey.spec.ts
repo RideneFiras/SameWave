@@ -37,7 +37,7 @@ test('two real users: no match, match, request, acceptance, revoke', async ({ br
   await fillMusic(a, music);
   await saveMusic(a);
   await expect(a.getByRole('heading', { name: 'Your search is active.' })).toBeVisible();
-  await expect(a.getByText('No match yet. Every new listener is compared with your list')).toBeVisible();
+  await expect(a.getByText('No match yet, and that is completely normal')).toBeVisible();
 
   // B joins later with a close list (two artists swapped, one song different).
   const theirs = {

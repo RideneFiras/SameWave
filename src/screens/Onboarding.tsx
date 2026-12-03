@@ -157,9 +157,9 @@ export function OnboardingMusic() {
         <PageHead
           kicker="Step 3 of 3"
           title="Your year in music."
-          lede="Order matters: your number one counts for more than your number five. Spell names as your app shows them."
+          lede="Your Wrapped screenshots fill this in for you. Five artists or five songs are enough to start matching."
         />
-        <MusicEditor value={music} onChange={setMusic} showErrors={tried} />
+        <MusicEditor value={music} onChange={setMusic} showErrors={tried} importFirst />
         {error ? (
           <Notice tone="error" role="alert">
             {error}

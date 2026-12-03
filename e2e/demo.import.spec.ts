@@ -21,7 +21,9 @@ async function openImport(page: Page) {
   await requestCode(page, 'listener@example.test');
   await enterCode(page, '123456');
   await fillProfile(page, 'halflight');
-  await page.getByRole('button', { name: 'Read from screenshots' }).click();
+  // On an empty onboarding list the reader is already open.
+  const openReader = page.getByRole('button', { name: 'Read from screenshots' });
+  if (await openReader.isVisible()) await openReader.click();
   await expect(page.getByText('Use your own exports only')).toBeVisible();
 }
 

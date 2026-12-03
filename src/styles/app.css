@@ -2010,3 +2010,58 @@ select.field__input {
   color: #121212;
   border-color: rgba(18, 18, 18, 0.4);
 }
+
+/* Onboarding: the screenshot reader leads */
+.import-teaser--lead {
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--lime);
+  color: #121212;
+}
+.import-teaser--lead p {
+  color: #121212;
+}
+.import-teaser--lead .btn--solid {
+  background: #121212;
+  color: #fff;
+}
+.editor__manual {
+  margin-top: 32px;
+}
+.import-teaser--lead .btn--ghost {
+  color: #121212;
+  border-color: rgba(18, 18, 18, 0.4);
+}
+
+/* Share invitation */
+.share-nudge {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-block: 20px;
+  padding: 22px 22px 24px;
+  border-radius: 20px;
+  background: var(--orange);
+  color: #121212;
+}
+.share-nudge__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.45rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.share-nudge__text {
+  margin: 0;
+  font-size: 0.98rem;
+}
+.share-nudge .btn {
+  background: #121212;
+  color: #fff;
+  border-color: #121212;
+}
+.install__icon {
+  display: inline-block;
+  margin-inline: 2px;
+}

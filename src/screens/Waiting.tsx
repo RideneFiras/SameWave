@@ -10,6 +10,7 @@ import { DemoPanel, QuotaLine, daysUntil, useDemoControls } from './shared';
 import { EMAIL_FEATURES } from '../lib/features';
 import { PushPrompt } from '../components/PushPrompt';
 import { InstallPrompt } from '../components/InstallPrompt';
+import { ShareNudge } from '../components/ShareNudge';
 
 function statusText(match: MatchView): { text: string; tone: 'hot' | 'calm' | 'done' } {
   if (match.connected) return { text: 'Connected', tone: 'done' };
@@ -143,20 +144,21 @@ export function Waiting() {
               ) : (
                 <>
                   <p className="room__lede">
-                    No match yet. Every new listener is compared with your list, and the more people
-                    join, the better your chances. Your music twin might be one share away.
+                    No match yet, and that is completely normal. Your list is saved and compared with every
+                    new listener who joins, so your matches can arrive at any time.
                   </p>
                   <p className="room__sub">
-                    Share your card so friends and people with your taste find Samewave. You can
-                    close this page; your search keeps running.
-                    {EMAIL_FEATURES && profile.emailAlerts
-                      ? ' We will email you about a strong match.'
-                      : ''}
+                    You do not need to keep this page open or check back.
+                    {EMAIL_FEATURES && profile.emailAlerts ? ' We will email you about a strong match.' : ''}
                   </p>
+                  <ShareNudge
+                    title="Your music twin might be one share away"
+                    text="Every person who joins is a new chance of a match. Put your card on your story and see who listens like you."
+                    cta={'Share "looking for my music twin"'}
+                  />
                   <InstallPrompt />
                   <PushPrompt />
                   <div className="actions">
-                    <LinkButton to="/card">Share "looking for my music twin"</LinkButton>
                     <LinkButton to="/profile" variant="ghost">
                       Edit your list
                     </LinkButton>
@@ -174,6 +176,11 @@ export function Waiting() {
                 <p>Your music has company. Open a match to hear what you have in common.</p>
                 <LinkButton to={`/matches/${list[0]!.matchId}`}>Open your match</LinkButton>
               </div>
+              <ShareNudge
+                title="Bring more listeners in"
+                text="The more people join, the more matches you get. Share your match or your card on your story."
+                cta="Share on my story"
+              />
             </>
           ) : null}
 

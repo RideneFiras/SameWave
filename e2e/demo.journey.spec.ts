@@ -89,7 +89,7 @@ test('no match, later match, request, acceptance, revoke', async ({ page }) => {
 
   await demoOnboard(page);
   // Honest empty state: no invented matches.
-  await expect(page.getByText('No match yet. Every new listener is compared with your list')).toBeVisible();
+  await expect(page.getByText('No match yet, and that is completely normal')).toBeVisible();
   await expect(page.locator('.signal-card')).toHaveCount(0);
   await expectNoOverflow(page);
 

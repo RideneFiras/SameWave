@@ -10,6 +10,8 @@ interface Props {
   onChange: (next: MusicProfile) => void;
   /** Show per-row validation (after a failed save). */
   showErrors?: boolean;
+  /** Onboarding: lead with the screenshot reader, opened, when the list is still empty. */
+  importFirst?: boolean;
 }
 
 function move<T>(list: T[], from: number, to: number): T[] {
@@ -63,8 +65,9 @@ function RowControls({ index, count, what, onMove, onRemove }: RowControlsProps)
 }
 
 /** Ranked artists, songs and genres plus optional minutes. Manual entry always works. */
-export function MusicEditor({ value, onChange, showErrors }: Props) {
-  const [importOpen, setImportOpen] = useState(false);
+export function MusicEditor({ value, onChange, showErrors, importFirst = false }: Props) {
+  const empty = !value.artists.some((a) => a.name.trim()) && !value.tracks.some((t) => t.title.trim());
+  const [importOpen, setImportOpen] = useState(importFirst && empty);
   const readiness = useMemo(() => profileReadiness(value), [value]);
 
   const setArtists = (artists: MusicProfile['artists']) => onChange({ ...value, artists });
@@ -73,19 +76,26 @@ export function MusicEditor({ value, onChange, showErrors }: Props) {
 
   return (
     <div className="editor">
-      <section className="import-teaser" aria-labelledby="import-h">
+      <section className={importFirst ? 'import-teaser import-teaser--lead' : 'import-teaser'} aria-labelledby="import-h">
         <div>
           <h2 id="import-h" className="h3">
-            Have your Wrapped screenshots?
+            {importFirst ? 'Upload your Wrapped screenshots' : 'Have your Wrapped screenshots?'}
           </h2>
           <p>
-            Optional. We read the text on your device and fill in the lists below for you to check.
-            The images are never uploaded.
+            {importFirst
+              ? 'Pick your Top Artists, Top Songs and Top Genres cards. We read them on your phone in a few seconds and fill in your lists. The images never leave your device.'
+              : 'We read the text on your device and fill in the lists below for you to check. The images are never uploaded.'}
           </p>
         </div>
-        <Button variant="ghost" onClick={() => setImportOpen((v) => !v)} aria-expanded={importOpen}>
-          {importOpen ? 'Close import' : 'Read from screenshots'}
-        </Button>
+        {importOpen ? (
+          <Button variant="ghost" onClick={() => setImportOpen(false)} aria-expanded>
+            Close import
+          </Button>
+        ) : (
+          <Button variant={importFirst ? 'solid' : 'ghost'} onClick={() => setImportOpen(true)} aria-expanded={false}>
+            Read from screenshots
+          </Button>
+        )}
       </section>
       {importOpen ? (
         <Suspense fallback={<Loading label="Preparing the reader" />}>
@@ -99,6 +109,9 @@ export function MusicEditor({ value, onChange, showErrors }: Props) {
         </Suspense>
       ) : null}
 
+      {importFirst ? (
+        <h2 className="h3 editor__manual">Or type your top 5 yourself</h2>
+      ) : null}
       <div className="readiness" role="status" aria-live="polite">
         <span className={readiness.artists >= LIMITS.minCoreItems ? 'is-met' : ''}>
           <b>{readiness.artists}</b> artists

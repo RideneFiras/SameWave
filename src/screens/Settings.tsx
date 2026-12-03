@@ -8,6 +8,7 @@ import { nicknameProblem } from './Onboarding';
 import { ContactForm, PLATFORM_LABEL, QuotaLine } from './shared';
 import { EMAIL_FEATURES } from '../lib/features';
 import { PushPrompt } from '../components/PushPrompt';
+import { ShareNudge } from '../components/ShareNudge';
 
 export function Settings() {
   const { backend, session, me, refresh } = useApp();
@@ -151,6 +152,11 @@ export function Settings() {
           )}
         </section>
 
+        <ShareNudge
+          title="Know someone with your taste?"
+          text="Samewave works better with every person who joins. Share your card on your story or send it to a friend."
+          cta="Share Samewave"
+        />
         <section className="panel" aria-labelledby="s-search">
           <h2 id="s-search" className="h3">
             {EMAIL_FEATURES ? 'Search and alerts' : 'Search'}
