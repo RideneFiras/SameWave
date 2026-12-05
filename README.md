@@ -16,6 +16,10 @@ Add your top artists, songs and genres from Wrapped. Samewave matches you with l
 ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-121212?style=flat-square&logo=cloudflare&logoColor=FF784E)
 ![Playwright](https://img.shields.io/badge/Tested_with_Playwright-121212?style=flat-square&logo=playwright&logoColor=C7FF42)
 
+<a href="https://www.instagram.com/p/DgeNLMfMmSd/"><img src="docs/images/promo-video.jpg" alt="Play the Samewave promo video on Instagram" width="260" /></a>
+
+<sub>▶ <a href="https://www.instagram.com/p/DgeNLMfMmSd/"><b>Watch the promo video on Instagram</b></a></sub>
+
 </div>
 
 ---
